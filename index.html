@@ -306,9 +306,10 @@ table.grid-tbl td.sparkcell{padding:2px 4px;width:92px}
 .zoom-content .panel-body{padding:0}
 .zoom-content .panel.zoomed .zoom-btn{display:none}
 .zoom-content .panel-title{font-size:18px;color:var(--ink)}
-.zoom-content #donutChart{min-height:0}
+.zoom-content .donut-wrap{flex-direction:row;align-items:stretch;gap:18px}
+.zoom-content #donutChart{flex:1.5 1 0;min-height:0}
 .zoom-content #runrateChart{min-height:0}
-.zoom-content .donut-list{max-height:34%}
+.zoom-content .donut-list{flex:1 1 0;max-height:none;overflow:visible;justify-content:center}
 .zoom-content .spark{width:180px;height:38px}
 .zoom-content .ach-big{font-size:clamp(64px,8vw,104px)}
 .zoom-content .ach-label{font-size:14px}
@@ -362,6 +363,8 @@ table.grid-tbl td.sparkcell{padding:2px 4px;width:92px}
   .zoom-overlay{padding:8px}
   .zoom-sheet{width:100%;max-width:100%;max-height:92dvh;padding:12px 12px 16px}
   .zoom-content .panel-head{padding-right:84px}
+  .zoom-content .donut-wrap{flex-direction:column}
+  .zoom-content .donut-list{max-height:none;overflow:visible;justify-content:flex-start}
   .ar-overall{gap:6px}
 }
 </style>
@@ -7341,9 +7344,16 @@ function renderRunrate(data){
     },
     xAxis: {
       type: "category",
-      data: days,
-      show: false,
-      boundaryGap: true
+      data: daily.map(function(d){ return shortDateId(d.date); }),
+      show: true,
+      boundaryGap: true,
+      axisLine: { lineStyle: { color: c.border } },
+      axisTick: { show: false },
+      axisLabel: {
+        show: true, interval: "auto", hideOverlap: true,
+        color: c.muted, fontSize: 9, fontFamily: "Plus Jakarta Sans, sans-serif",
+        margin: 8
+      }
     },
     yAxis: [
       { type: "value", show: false, splitLine: { show: false } },
@@ -7522,6 +7532,7 @@ function tuneChartFonts(panel, zoomed){
     var fs = zoomed ? 12 : 8;
     try {
       runrateChart.setOption({
+        xAxis: { axisLabel: { fontSize: zoomed ? 11 : 9, interval: zoomed ? 1 : "auto", hideOverlap: !zoomed } },
         yAxis: [{}, { axisLabel: { fontSize: zoomed ? 12 : 9 } }],
         series: [{ label: { fontSize: fs } }, { label: { fontSize: fs } }, {}]
       });
@@ -7737,8 +7748,8 @@ function matchLobCategory(lob){
   var s = String(lob==null?"":lob).trim().toUpperCase();
   if (!s) return null;
   if (s.indexOf("3P")>=0) return "Accy 3P";
-  if (s.indexOf("INSURANCE")>=0) return "VAS-Insurance";
-  if (s.indexOf("PROVIDER")>=0) return "VAS-Provider";
+  if (s.indexOf("INSURANCE")>=0 || s.indexOf("CARE+")>=0 || s.indexOf("QOALA")>=0 || s.indexOf("AC+")>=0 || s.indexOf("SC+")>=0) return "VAS-Insurance";
+  if (s.indexOf("PROVIDER")>=0 || s.indexOf("TELKOMSEL")>=0 || s.indexOf("INDOSAT")>=0 || s.indexOf("XL")>=0 || s.indexOf("PPOB")>=0) return "VAS-Provider";
   if (s==="HP" || s==="SMP" || s.indexOf("SMARTPHONE")>=0 || s.indexOf("IPHONE")>=0 || s.indexOf("PHONE")>=0) return "HP";
   if (s.indexOf("TABLET")>=0 || s.indexOf("IPAD")>=0) return "Tablet";
   if (s.indexOf("LAPTOP")>=0 || s.indexOf("NOTEBOOK")>=0 || s==="MAC" || s.indexOf("MACBOOK")>=0) return "Laptop";
@@ -8082,22 +8093,28 @@ function parseWorkbook(wb){
     var cRows = sheetLob ? XLSX.utils.sheet_to_json(sheetLob, {header:1, raw:true, defval:null}) : null;
     if (cRows && cRows.length){
       var ch = cRows[0] || [];
+      var cBrand2 = findCol(ch,["brand2","brand 2"]);
       var cLob = findCol(ch,["lob"]);
       if (cLob < 0) cLob = findCol(ch,["brand"]);
       var cTgt = findCol(ch,["target"]);
       if (cLob>=0 && cTgt>=0){
-        var lobUnmapped = false;
         for (var ci=1; ci<cRows.length; ci++){
           var cr = cRows[ci]; if (!cr) continue;
           var cl = String(cr[cLob]==null?"":cr[cLob]).trim();
           if (!cl) continue;
           var cv = toNum(cr[cTgt]);
           storeTarget += cv;
-          var cg = matchLobCategory(cl);
-          if (cg === null){ lobUnmapped = true; }
-          else { brandTargets[cg] = (brandTargets[cg]||0) + cv; }
+          var cg = null;
+          if (cBrand2 >= 0){
+            var b2 = String(cr[cBrand2]==null?"":cr[cBrand2]).trim().toUpperCase();
+            if (b2.indexOf("ACCY 1P")>=0) cg = "Accy 1P";
+            else if (b2.indexOf("ACCY 3P")>=0) cg = "Accy 3P";
+            else if (b2.indexOf("INSURANCE")>=0) cg = "VAS-Insurance";
+            else if (b2.indexOf("PROVIDER")>=0) cg = "VAS-Provider";
+          }
+          if (cg === null) cg = matchLobCategory(cl);
+          if (cg !== null){ brandTargets[cg] = (brandTargets[cg]||0) + cv; }
         }
-        if (lobUnmapped){ targetsNull = true; brandTargets = null; }
       } else {
         targetsNull = true; brandTargets = null;
       }
