@@ -457,6 +457,19 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
   transition:background-color var(--t-hover),color var(--t-hover),border-color var(--t-hover);
 }
 .zoom-close:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.confirm-sheet{
+  position:relative;z-index:1;width:min(92vw,420px);
+  background:var(--card-solid);border:1px solid var(--border-strong);border-radius:var(--r-panel);padding:var(--sp-5);
+  box-shadow:0 24px 64px rgba(0,0,0,.45);isolation:isolate;
+  opacity:0;transform:scale(.96);transform-origin:center center;
+  transition:opacity var(--t-modal),transform var(--t-modal);
+  display:flex;flex-direction:column;gap:var(--sp-3);
+}
+.zoom-overlay.open .confirm-sheet{opacity:1;transform:scale(1)}
+.confirm-title{margin:0;font-size:16px;font-weight:700;color:var(--ink)}
+.confirm-desc{margin:0;font-size:var(--fs-body);color:var(--muted);line-height:1.45}
+.confirm-actions{display:flex;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-2)}
+.confirm-actions .btn{min-width:84px;justify-content:center}
 .zoom-content{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%}
 .zoom-content .panel{
   background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
@@ -576,17 +589,17 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
       </div>
     </div>
     <div class="header-actions">
-<button type="button" class="btn icon-btn theme-toggle" id="themeToggle" aria-label="Switch to light theme" title="Switch to light theme">
-        <span class="theme-ico" id="themeIcon" aria-hidden="true"></span>
+      <button type="button" class="btn btn-primary upload" id="uploadBtn" title="Upload Excel file (.xlsx)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Upload</span>
       </button>
+      <input type="file" id="fileInput" accept=".xlsx,.xls" hidden>
       <button type="button" class="btn icon-btn export-btn" id="exportPngBtn" disabled aria-label="Export dashboard to PNG" title="Export PNG">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       </button>
-      <button type="button" class="btn btn-primary upload" id="uploadBtn" title="Upload Excel file (.xlsx)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-         <span>Upload</span>
+      <button type="button" class="btn icon-btn theme-toggle" id="themeToggle" aria-label="Switch to light theme" title="Switch to light theme">
+        <span class="theme-ico" id="themeIcon" aria-hidden="true"></span>
       </button>
-      <input type="file" id="fileInput" accept=".xlsx,.xls" hidden>
       <button type="button" class="btn reset-btn" id="resetBtn" hidden aria-label="Back to initial view">Reset</button>
     </div>
   </header>
@@ -674,6 +687,18 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
       </div>
     </div>
   </main>
+</div>
+
+<div id="resetConfirm" class="zoom-overlay" hidden aria-hidden="true">
+  <div class="zoom-backdrop" data-cancel></div>
+  <div class="confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="resetConfirmTitle" aria-describedby="resetConfirmDesc" tabindex="-1">
+    <h2 class="confirm-title" id="resetConfirmTitle">Reset dashboard?</h2>
+    <p class="confirm-desc" id="resetConfirmDesc">This clears the current data and returns to the empty state.</p>
+    <div class="confirm-actions">
+      <button type="button" class="btn" id="resetCancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="resetConfirmBtn">Reset</button>
+    </div>
+  </div>
 </div>
 
 <div id="zoomOverlay" class="zoom-overlay" hidden aria-hidden="true">
@@ -1108,6 +1133,33 @@ function updateDonutCenterGraphic(zoomed){
   }
 }
 
+var FADE_PX = 26;
+var fadeWired = false;
+function updateScrollFade(el){
+  if (!el || !el.style) return;
+  var scrollable = el.scrollHeight - el.clientHeight > 1;
+  if (!scrollable){
+    el.style.maskImage = "none";
+    el.style.webkitMaskImage = "none";
+    return;
+  }
+  var atTop = el.scrollTop <= 1;
+  var atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+  var stops = [];
+  if (atTop) stops.push("#000 0");
+  else stops.push("transparent 0", "#000 "+FADE_PX+"px");
+  if (atBottom) stops.push("#000 100%");
+  else stops.push("#000 calc(100% - "+FADE_PX+"px)", "transparent 100%");
+  var g = "linear-gradient(to bottom, "+stops.join(", ")+")";
+  el.style.maskImage = g;
+  el.style.webkitMaskImage = g;
+}
+function wireDonutFade(el){
+  if (!el || fadeWired) return;
+  fadeWired = true;
+  el.addEventListener("scroll", function(){ updateScrollFade(el); }, {passive:true});
+}
+
 function renderDonut(data){
   var chartEl = document.getElementById("donutChart");
   var wrapEl = document.getElementById("donutWrap");
@@ -1138,6 +1190,8 @@ function renderDonut(data){
       });
       listEl.innerHTML = lhtml;
     }
+    wireDonutFade(listEl);
+    updateScrollFade(listEl);
   }
 
   if (!chartEl) return;
@@ -1382,7 +1436,7 @@ function renderTopSku(data){
   }
   var html = '<div class="sku">';
   sku.forEach(function(s,i){
-    var dispName = String(s.name).replace(/^APPLE\s+/i, "");
+    var dispName = String(s.name).replace(/^APPLE\s+/i, "").replace(/\(PWP\)\s*/gi, "").replace(/\s+/g, " ").trim();
     html += '<div class="srow">'+
       '<span class="rank">'+(i+1)+'</span>'+
       '<span class="nm" title="'+esc(dispName)+'">'+esc(dispName)+'</span>'+
@@ -1465,7 +1519,7 @@ function renderRunrate(data){
         var i = ps[0].dataIndex;
         var d = daily[i];
         return "<strong>"+esc(fullDateId(d.date))+"</strong>"+
-          (d.isWeekend ? ' <span style="color:'+c.weekend+'">(Akhir Pekan)</span>' : '')+
+          (d.isWeekend ? ' <span style="color:'+c.weekend+'">(weekend)</span>' : '')+
           "<br/>Value: <b>Rp "+fmtInt(d.value)+"</b>"+
           "<br/>Qty: <b>"+fmtInt(d.qty)+"</b>";
       }
@@ -1655,6 +1709,7 @@ var resizeTimer = null;
 function resizeCharts(){
   if (zoomState.panel){
     if (!zoomState.transitioning) resizePanelCharts(zoomState.panel);
+    updateScrollFade(document.getElementById("donutLegend"));
     return;
   }
   if (donutChart){
@@ -1664,6 +1719,7 @@ function resizeCharts(){
     } catch(e){}
   }
   if (runrateChart){ try{ runrateChart.resize(); }catch(e){} }
+  updateScrollFade(document.getElementById("donutLegend"));
 }
 window.addEventListener("resize", function(){
   if (resizeTimer) clearTimeout(resizeTimer);
@@ -2796,9 +2852,51 @@ function wireEmptyState(){
   var sample = document.getElementById("emptySample");
   if (sample) sample.addEventListener("click", loadSample);
   var reset = document.getElementById("resetBtn");
-  if (reset) reset.addEventListener("click", showEmptyState);
+  if (reset) reset.addEventListener("click", openResetConfirm);
   var exp = document.getElementById("exportPngBtn");
   if (exp) exp.addEventListener("click", exportPng);
+}
+
+var resetConfirmOpen = false;
+function openResetConfirm(){
+  var ov = document.getElementById("resetConfirm");
+  if (!ov || resetConfirmOpen) return;
+  resetConfirmOpen = true;
+  ov.hidden = false;
+  ov.setAttribute("aria-hidden", "false");
+  ov.classList.add("open");
+  if (document.body && document.body.classList) document.body.classList.add("zoom-lock");
+  var sheet = ov.querySelector(".confirm-sheet");
+  var cancel = document.getElementById("resetCancel");
+  requestAnimationFrame(function(){ (cancel || sheet) && (cancel || sheet).focus(); });
+}
+function closeResetConfirm(){
+  var ov = document.getElementById("resetConfirm");
+  if (!ov || !resetConfirmOpen) return;
+  resetConfirmOpen = false;
+  ov.classList.remove("open");
+  ov.hidden = true;
+  ov.setAttribute("aria-hidden", "true");
+  if (document.body && document.body.classList) document.body.classList.remove("zoom-lock");
+  var reset = document.getElementById("resetBtn");
+  if (reset) reset.focus();
+}
+function confirmReset(){
+  closeResetConfirm();
+  showEmptyState();
+}
+function wireResetConfirm(){
+  var ov = document.getElementById("resetConfirm");
+  if (!ov) return;
+  var cancel = document.getElementById("resetCancel");
+  var confirmBtn = document.getElementById("resetConfirmBtn");
+  var backdrop = ov.querySelector(".zoom-backdrop");
+  if (cancel) cancel.addEventListener("click", closeResetConfirm);
+  if (confirmBtn) confirmBtn.addEventListener("click", confirmReset);
+  if (backdrop) backdrop.addEventListener("click", closeResetConfirm);
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && resetConfirmOpen) closeResetConfirm();
+  });
 }
 
 function wireUpload(){
@@ -2856,6 +2954,7 @@ function boot(){
   wireZoom();
   wireUpload();
   wireEmptyState();
+  wireResetConfirm();
   showEmptyState();
   var missing = apiCheck();
   if (missing.length){
