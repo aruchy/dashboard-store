@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard Store - Blibli Aeon</title>
+<title>Dashboard Store</title>
 <script>
 (function(){
   var t = "dark";
@@ -111,7 +111,7 @@ header.top .status #statusText{overflow:hidden;text-overflow:ellipsis;white-spac
   transition:background-color .25s ease,color .25s ease,border-color .25s ease,transform .18s ease;
 }
 .theme-toggle:hover{transform:translateY(-1px);border-color:var(--border-strong)}
-.theme-toggle:focus-visible,.upload:focus-within,.zoom-btn:focus-visible,.tab:focus-visible,.zoom-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme-toggle:focus-visible,.upload:focus-within,.upload:focus-visible,.zoom-btn:focus-visible,.tab:focus-visible,.zoom-close:focus-visible,.empty-secondary:focus-visible,.reset-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .theme-toggle svg{width:16px;height:16px;flex:0 0 auto}
 .upload{
   display:inline-flex;align-items:center;gap:6px;cursor:pointer;
@@ -129,6 +129,33 @@ header.top .status #statusText{overflow:hidden;text-overflow:ellipsis;white-spac
   flex:1 1 auto;display:grid;gap:14px;align-items:stretch;min-height:0;
   grid-template-columns:minmax(250px,.85fr) minmax(440px,2fr) minmax(320px,1.1fr);
 }
+.grid[hidden]{display:none}
+.empty-state{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding:8px}
+.empty-state[hidden]{display:none}
+.empty-card{
+  width:100%;max-width:460px;text-align:center;padding:44px 32px;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);backdrop-filter:blur(14px) saturate(150%);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);animation:rise .5s var(--ease) both;
+}
+.empty-ico{
+  width:56px;height:56px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;background:var(--tint);color:var(--accent);
+}
+.empty-ico svg{width:28px;height:28px}
+.empty-title{font-size:20px;font-weight:800;color:var(--ink);margin:0 0 6px;letter-spacing:-.2px}
+.empty-copy{font-size:14px;color:var(--muted);margin:0;line-height:1.5}
+.empty-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.empty-secondary,.reset-btn{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  background:var(--chip);border:1px solid var(--border);border-radius:999px;color:var(--muted);
+  font-family:var(--font-ui);font-size:13px;font-weight:600;min-height:44px;padding:9px 16px;
+  transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+}
+.empty-secondary{color:var(--ink)}
+.empty-secondary:hover,.reset-btn:hover{transform:translateY(-1px);border-color:var(--border-strong);color:var(--ink)}
+.reset-btn{font-size:12.5px;padding:8px 14px}
+.reset-btn[hidden]{display:none}
 .col{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
 .panel{
   background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
@@ -372,7 +399,7 @@ table.grid-tbl td.sparkcell{padding:2px 4px;width:92px}
 <body>
 <div class="app">
   <header class="top">
-    <span class="brand" id="storeName">&nbsp;</span>
+    <span class="brand" id="storeName">Dashboard Store</span>
     <span class="period" id="periodLabel">&nbsp;</span>
     <span class="spacer"></span>
     <button type="button" class="theme-toggle" id="themeToggle" aria-label="Ganti tema">
@@ -383,12 +410,27 @@ table.grid-tbl td.sparkcell{padding:2px 4px;width:92px}
       <input type="file" id="fileInput" accept=".xlsx,.xls">
       Unggah Excel
     </label>
+    <button type="button" class="reset-btn" id="resetBtn" hidden aria-label="Kembali ke tampilan awal">Reset</button>
     <span class="status" id="dataStatus"><span class="dot"></span><span id="statusText">Memuat data...</span></span>
   </header>
 
   <div id="warnBanner" class="warn-banner" hidden></div>
 
-  <div class="grid">
+  <div id="emptyState" class="empty-state" hidden>
+    <div class="empty-card">
+      <div class="empty-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      </div>
+      <h1 class="empty-title">Belum ada data</h1>
+      <p class="empty-copy">Unggah file Excel raw toko lu buat mulai.</p>
+      <div class="empty-actions">
+        <button type="button" class="upload" id="emptyUpload">Unggah Excel</button>
+        <button type="button" class="empty-secondary" id="emptySample">Lihat Contoh</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" id="dashboardGrid">
     <!-- Column 1 -->
     <div class="col">
       <section class="panel">
@@ -6845,6 +6887,11 @@ var donutChart = null;
 var runrateChart = null;
 var activeBrandIndex = 0;
 var CURRENT = null;
+var BOOT_VIEW = "empty";
+function bootView(){ return BOOT_VIEW; }
+function getSampleData(){
+  return (typeof window !== "undefined" && window.__DASHBOARD_DATA__) ? window.__DASHBOARD_DATA__ : null;
+}
 
 function cssVar(name, fallback){
   var v = "";
@@ -7482,6 +7529,12 @@ function resetViewState(){
 function renderAll(data){
   resetViewState();
   CURRENT = data;
+  var grid = document.getElementById("dashboardGrid");
+  var empty = document.getElementById("emptyState");
+  var reset = document.getElementById("resetBtn");
+  if (grid) grid.hidden = false;
+  if (empty) empty.hidden = true;
+  if (reset) reset.hidden = false;
   renderHeader(data);
   renderAchievement(data);
   renderDonut(data);
@@ -8403,6 +8456,43 @@ function findStoreName(rows, headers){
   return null;
 }
 
+function showEmptyState(){
+  CURRENT = null;
+  activeBrandIndex = 0;
+  if (zoomState.panel) closeZoom();
+  var grid = document.getElementById("dashboardGrid");
+  var empty = document.getElementById("emptyState");
+  var reset = document.getElementById("resetBtn");
+  var warn = document.getElementById("warnBanner");
+  if (grid) grid.hidden = true;
+  if (empty) empty.hidden = false;
+  if (reset) reset.hidden = true;
+  if (warn){ warn.hidden = true; warn.textContent = ""; }
+  var name = document.getElementById("storeName");
+  if (name) name.textContent = "Dashboard Store";
+  var period = document.getElementById("periodLabel");
+  if (period) period.textContent = "";
+  setStatus("Belum ada data", false);
+  updateThemeButton();
+}
+function loadSample(){
+  var data = getSampleData();
+  if (!data){ setStatus("Data contoh tidak ditemukan.", true); return; }
+  renderAll(data);
+  setStatus("Sumber: data contoh (Blibli Aeon, Nov 2026)", false);
+}
+function wireEmptyState(){
+  var up = document.getElementById("emptyUpload");
+  if (up) up.addEventListener("click", function(){
+    var f = document.getElementById("fileInput");
+    if (f) f.click();
+  });
+  var sample = document.getElementById("emptySample");
+  if (sample) sample.addEventListener("click", loadSample);
+  var reset = document.getElementById("resetBtn");
+  if (reset) reset.addEventListener("click", showEmptyState);
+}
+
 function wireUpload(){
   var input = document.getElementById("fileInput");
   if (!input) return;
@@ -8437,19 +8527,15 @@ function wireUpload(){
 }
 
 function boot(){
-  var embedded = (typeof window.__DASHBOARD_DATA__ !== "undefined") ? window.__DASHBOARD_DATA__ : null;
-  var missing = apiCheck();
-  if (!embedded){
-    setStatus("Dataset default tidak ditemukan.", true);
-    return;
-  }
-  renderAll(embedded);
   wireTheme();
   wireZoom();
   wireUpload();
+  wireEmptyState();
+  showEmptyState();
   setTimeout(function(){ document.body.classList.add("loaded"); }, 700);
+  var missing = apiCheck();
   if (missing.length){
-    setStatus("Peringatan: pustaka "+missing.join(", ")+" tidak termuat. Tabel tetap tampil; grafik/unggah mungkin tidak jalan.", true);
+    setStatus("Peringatan: pustaka "+missing.join(", ")+" tidak termuat. Grafik/unggah mungkin tidak jalan.", true);
   }
 }
 
