@@ -69,8 +69,8 @@
   --violet:#A78BFA;
   --rose:#FB7185;
   --amber:#FBBF24;
-  --weekend:#FBBF24;
-  --weekday:#D4D4D8;
+  --weekend:#3B6FE0;
+  --weekday:#5A6B84;
   --qty:#34D399;
   --shadow:none;
   --ease:cubic-bezier(.2,.7,.2,1);
@@ -108,8 +108,8 @@ html[data-theme="light"]{
   --violet:#7c3aed;
   --rose:#dc2626;
   --amber:#b45309;
-  --weekend:#B45309;
-  --weekday:#52525B;
+  --weekend:#2563EB;
+  --weekday:#B9C4D4;
   --qty:#15803D;
   --shadow:0 1px 2px rgba(24,24,27,.06);
 }
@@ -315,11 +315,18 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.tabs::-webkit-scrollbar,.tbl-sc
 .tab .t-ach.b-ok{background:var(--success-tint);color:var(--success-ink)}
 .tab .t-ach.b-warn{background:var(--warning-tint);color:var(--warning-ink)}
 .tab .t-ach.b-bad{background:var(--danger-tint);color:var(--danger-ink)}
+/* Rev4: active-tab chip contrast — chip sits on inverted tab bg (dark theme white, light theme near-black) */
+.tab.active .t-ach.b-ok{background:rgba(4,120,87,.12);color:#047857}
+.tab.active .t-ach.b-warn{background:rgba(180,83,9,.12);color:#92400E}
+.tab.active .t-ach.b-bad{background:rgba(185,28,28,.10);color:#B91C1C}
+html[data-theme="light"] .tab.active .t-ach.b-ok{background:rgba(74,222,128,.18);color:#4ADE80}
+html[data-theme="light"] .tab.active .t-ach.b-warn{background:rgba(251,191,36,.18);color:#FCD34D}
+html[data-theme="light"] .tab.active .t-ach.b-bad{background:rgba(248,113,113,.18);color:#FCA5A5}
 
 .tbl-scroll{flex:1 1 auto;min-height:90px;overflow:auto}
 table.grid-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-table);table-layout:auto}
 table.grid-tbl th{
-  position:sticky;top:0;z-index:1;background:var(--card-solid);text-align:right;
+  position:sticky;top:0;z-index:1;background:var(--card-solid);text-align:center;
   color:var(--muted);font-weight:600;font-size:var(--fs-sm);text-transform:uppercase;letter-spacing:.04em;
   padding:var(--sp-2);border-bottom:1px solid var(--border);white-space:nowrap;
 }
@@ -344,7 +351,7 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
 .gauge .lbl{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-sm);color:var(--muted);margin-bottom:var(--sp-1)}
 .gauge .lbl b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700}
 .gtrack{height:10px;border-radius:var(--r-pill);background:var(--chip);overflow:hidden;border:1px solid var(--border)}
-.gfill{height:100%;width:0;border-radius:var(--r-pill);background:var(--accent-solid);transition:width .5s var(--ease)}
+.gfill{height:100%;width:0;border-radius:var(--r-pill);background:var(--weekend);transition:width .5s var(--ease)}
 .strip{display:flex;gap:var(--sp-2)}
 .strip .s{
   flex:1 1 0;min-width:0;background:var(--tint);border:1px solid var(--border);
@@ -384,22 +391,29 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
 .chart-body{flex:1 1 auto;min-height:0;padding:var(--sp-1) var(--sp-3) var(--sp-3)}
 #runrateChart{width:100%;flex:1 1 auto;min-height:180px}
 .ar-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:var(--sp-3)}
-.ar-overall{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);flex:0 0 auto}
-.ar-card{background:var(--chip);border:1px solid var(--border);border-radius:var(--r-card);padding:var(--sp-2) var(--sp-3);text-align:center}
-.ar-card .lbl{font-size:var(--fs-sm);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.ar-card .big{font-size:20px;font-weight:800;line-height:var(--lh-head);font-variant-numeric:tabular-nums;color:var(--accent);margin:var(--sp-1) 0}
-.ar-card .sub{font-variant-numeric:tabular-nums;font-size:var(--fs-sm);color:var(--muted)}
+.ar-strip{display:grid;grid-template-columns:repeat(3,1fr);flex:0 0 auto;border:1px solid var(--border);border-radius:var(--r-card);background:var(--chip);overflow:hidden}
+.ar-col{padding:var(--sp-2) var(--sp-3);display:flex;flex-direction:column;gap:5px;min-width:0}
+.ar-col + .ar-col{border-left:1px solid var(--border)}
+.ar-col-label{font-size:var(--fs-sm);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-col-pct{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;line-height:var(--lh-head);color:var(--ink)}
+.ar-bar{position:relative;height:6px;border-radius:var(--r-pill);background:var(--border)}
+.ar-bar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:var(--r-pill);transition:width .4s var(--ease)}
+.ar-bar-fill.good{background:var(--success)}
+.ar-bar-fill.warn{background:var(--warning)}
+.ar-bar-fill.bad{background:var(--danger)}
+.ar-bar-tick{position:absolute;top:-2px;bottom:-2px;right:0;width:2px;border-radius:1px;background:var(--ink)}
+.ar-col-frac{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:var(--fs-sm);color:var(--muted)}
 .ar-tbl-wrap{flex:1 1 auto;min-height:0;overflow:auto}
 .ar-fl-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-table)}
 .ar-fl-tbl th{
   position:sticky;top:0;z-index:1;background:var(--card-solid);
-  text-align:right;color:var(--muted);font-size:var(--fs-sm);font-weight:600;
+  text-align:center;color:var(--muted);font-size:var(--fs-sm);font-weight:600;
   text-transform:uppercase;letter-spacing:.04em;padding:var(--sp-2) var(--sp-1);
   border-bottom:1px solid var(--border);white-space:nowrap;
 }
 .ar-fl-tbl th:first-child{text-align:left}
 .ar-fl-tbl td{
-  padding:var(--sp-2) var(--sp-1);border-bottom:1px solid var(--border);text-align:right;
+  padding:var(--sp-2) var(--sp-1);border-bottom:1px solid var(--border);text-align:center;
   font-variant-numeric:tabular-nums;white-space:nowrap;
   transition:background-color var(--t-hover),box-shadow var(--t-hover);
 }
@@ -413,6 +427,10 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
 .tl-good{color:var(--success);font-weight:600}
 .tl-warn{color:var(--warning);font-weight:600}
 .tl-bad{color:var(--danger);font-weight:600}
+.ar-pill{display:inline-block;padding:1px 8px;border-radius:var(--r-pill);font-weight:600;font-size:var(--fs-table);line-height:1.6;font-variant-numeric:tabular-nums}
+.ar-pill-good{background:var(--success-tint);color:var(--success-ink)}
+.ar-pill-warn{background:var(--warning-tint);color:var(--warning-ink)}
+.ar-pill-bad{background:var(--danger-tint);color:var(--danger-ink)}
 .empty,.err{padding:var(--sp-4);text-align:center;color:var(--muted);font-size:var(--fs-table)}
 .err{color:var(--danger)}
 
@@ -490,10 +508,12 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
 .loading-text{font-size:var(--fs-body);font-weight:700;color:var(--ink)}
 .loading-sub{font-size:var(--fs-sm);color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ===== v13.1: balance side columns (left & right) so the two stacked panels share height evenly ===== */
+/* ===== Side columns: top panels size to content; bottom (grow) panels fill the rest so all columns end level ===== */
 @media (min-width:1181px){
   .grid > .col:first-child > .panel,
-  .grid > .col:last-child > .panel{flex:1 1 0}
+  .grid > .col:last-child > .panel{flex:0 0 auto}
+  .grid > .col:first-child > .panel.grow,
+  .grid > .col:last-child > .panel.grow{flex:1 1 auto}
   /* Achievement Store: spread hero + kv rows to fill its half (no dead space) */
   .grid > .col:first-child > .panel:first-child .panel-body{justify-content:space-evenly}
   /* Top 5 SKU: let the rows fill and distribute within its half */
@@ -536,7 +556,8 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
   .zoom-content #donutChart{flex:none;width:100%;height:260px;min-height:240px}
   .zoom-content #runrateChart{height:300px;min-height:260px}
   .zoom-content .donut-list{flex:none;max-height:none;overflow:visible;justify-content:flex-start}
-  .ar-overall{gap:var(--sp-2)}
+  .ar-col{padding:var(--sp-2)}
+  .ar-col-pct{font-size:17px}
   .srow .v{gap:var(--sp-1)}
 }
 </style>
@@ -598,8 +619,8 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
         </section>
         <section class="panel grow">
           <div class="panel-head">
-            <h2 class="panel-title">Kontribusi Device</h2>
-            <button type="button" class="zoom-btn" data-zoom aria-label="Expand panel" title="Expand panel Kontribusi Device"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+            <h2 class="panel-title">Device Contribution</h2>
+            <button type="button" class="zoom-btn" data-zoom aria-label="Expand panel" title="Expand panel Device Contribution"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
           </div>
           <div class="panel-body donut-panel-body">
             <div class="donut-wrap" id="donutWrap">
@@ -608,7 +629,7 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
                 <span class="dt-lbl">Total Device</span>
                 <span class="dt-val" id="donutTotalText"></span>
               </div>
-              <div class="donut-list" id="donutLegend" tabindex="0" role="region" aria-label="Legend kontribusi device, scroll untuk melihat semua"></div>
+              <div class="donut-list" id="donutLegend" tabindex="0" role="region" aria-label="Device contribution legend, scroll to see all"></div>
             </div>
           </div>
         </section>
@@ -618,8 +639,8 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
       <div class="col">
         <section class="panel">
           <div class="panel-head">
-            <h2 class="panel-title" id="brandPanelTitle">Achievement per Brand</h2>
-            <button type="button" class="zoom-btn" data-zoom aria-label="Expand panel" title="Expand panel Achievement per Brand"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+            <h2 class="panel-title" id="brandPanelTitle">Achievement by Brand</h2>
+            <button type="button" class="zoom-btn" data-zoom aria-label="Expand panel" title="Expand panel Achievement by Brand"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
           </div>
           <div class="panel-body brand-body" id="flPanel">
             <div class="brand-main" id="brandMain"></div>
@@ -628,8 +649,8 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
         </section>
         <section class="panel grow">
           <div class="panel-head">
-            <h2 class="panel-title" id="runrateTitle">Runrate Harian</h2>
-            <button type="button" class="zoom-btn" data-zoom aria-label="Expand panel" title="Expand panel Runrate Harian"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+            <h2 class="panel-title" id="runrateTitle">Runrate Daily</h2>
+            <button type="button" class="zoom-btn" data-zoom aria-label="Expand panel" title="Expand panel Runrate Daily"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
           </div>
           <div class="panel-body chart-body">
             <div id="runrateChart"></div>
@@ -1013,7 +1034,7 @@ function renderAchievement(data){
   html += kv("Target", "Rp "+fmtInt(s.target));
   html += kv("Actual", "Rp "+fmtInt(s.actual));
   html += kv(gapLabel, (exceeded?"+":"-")+"Rp "+gapVal, gapCls);
-  html += kv("Estimasi", fmtPct(s.estimatePct));
+  html += kv("Estimate", fmtPct(s.estimatePct));
   host.insertAdjacentHTML("beforeend", html);
   animateCounts(host);
 }
@@ -1156,14 +1177,14 @@ function renderDonut(data){
       formatter: function(p){
         var d = p.data;
         return "<strong>"+esc(p.name)+"</strong><br/>"+
-          "Kontribusi: <b>"+fmtPct2(d.sharePct)+"</b><br/>"+
+          "Contribution: <b>"+fmtPct2(d.sharePct)+"</b><br/>"+
           "Net DEVICE: <b>Rp "+fmtInt(d.value)+"</b><br/>"+
           "Qty: <b>"+fmtInt(d.qty)+"</b>";
       }
     },
     graphic: [],
     series: [{
-      name: "Kontribusi DEVICE",
+      name: "Device Contribution",
       type: "pie",
       radius: zoomed ? ["50%","66%"] : ["48%","62%"],
       center: ["50%","50%"],
@@ -1210,6 +1231,7 @@ function activeTab(data){
   if (activeBrandIndex < 0 || activeBrandIndex >= tabs.length) activeBrandIndex = 0;
   return tabs[activeBrandIndex];
 }
+function groupLabel(g){ return g === "Semua" ? "All" : g; }
 function getTopSku(data, group){
   if (data && data.allTab && group === data.allTab.group) return data.allTab.topSku || [];
   var map = data.brandTopSku || {};
@@ -1231,7 +1253,7 @@ function renderBrandTabs(data){
   if (!host) return;
   var isCat = !!(data.meta && data.meta.mode === "category");
   var titleNode = document.getElementById("brandPanelTitle");
-  if (titleNode) titleNode.textContent = isCat ? "Achievement per Kategori" : "Achievement per Brand";
+  if (titleNode) titleNode.textContent = isCat ? "Achievement by Category" : "Achievement by Brand";
   host.innerHTML = "";
   var tabs = orderedTabs(data);
   if (!tabs.length){
@@ -1250,7 +1272,7 @@ function renderBrandTabs(data){
     b.setAttribute("tabindex", i===activeBrandIndex ? "0" : "-1");
     var ach = t.achievementPct;
     var bandCls = (ach===null||ach===undefined||isNaN(ach)) ? "b-na" : (ach>=100 ? "b-ok" : (ach>=80 ? "b-warn" : "b-bad"));
-    b.innerHTML = '<span class="tab-name">'+esc(t.group)+'</span><span class="t-ach '+bandCls+'">'+fmtPct(ach)+'</span>';
+    b.innerHTML = '<span class="tab-name">'+esc(groupLabel(t.group))+'</span><span class="t-ach '+bandCls+'">'+fmtPct(ach)+'</span>';
     b.addEventListener("click", function(){ selectBrand(i, data); });
     b.addEventListener("keydown", function(e){
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -1276,7 +1298,7 @@ function renderBrandTabs(data){
   var color = groupColor(tab.group);
 
   var table = '<table class="grid-tbl"><thead><tr>'+
-    '<th>Salesman</th><th>Target</th><th>Actual</th><th>Ach %</th><th>Daily Target</th><th>Estimasi %</th><th>Trend</th>'+
+    '<th>Salesman</th><th>Target</th><th>Actual</th><th>Ach %</th><th>Daily Target</th><th>Estimate %</th><th>Trend</th>'+
     '</tr></thead><tbody>';
   rows.forEach(function(f){
     var off = f.actual<=0 ? ' class="row-off"' : "";
@@ -1298,7 +1320,7 @@ function renderBrandTabs(data){
   scroll.className = "tbl-scroll swap-in";
   scroll.tabIndex = 0;
   scroll.setAttribute("role", "region");
-  scroll.setAttribute("aria-label", "Tabel achievement salesman, scroll untuk melihat semua");
+  scroll.setAttribute("aria-label", "Salesman achievement table, scroll to see all");
   scroll.innerHTML = table;
   host.appendChild(scroll);
 }
@@ -1322,13 +1344,13 @@ function renderBrandExtras(data){
 
   host.innerHTML =
     '<div class="gauge">'+
-      '<div class="lbl"><span>'+esc(tabLabel)+' vs Target</span>'+gaugeBig+'</div>'+
+      '<div class="lbl"><span>'+esc(isAll ? "Actual" : tab.group)+' vs Target</span>'+gaugeBig+'</div>'+
       '<div class="gtrack"><div class="gfill"></div></div>'+
     '</div>'+
     '<div class="strip">'+
       '<div class="s">Target '+esc(tabLabel)+targetBig+'</div>'+
       '<div class="s">Actual '+esc(tabLabel)+'<b data-count="'+tab.actual+'" data-kind="rp">Rp 0</b></div>'+
-      '<div class="s">Kontribusi ke store<b data-count="'+contrib+'" data-kind="pct">0%</b></div>'+
+      '<div class="s">Store Contribution<b data-count="'+contrib+'" data-kind="pct">0%</b></div>'+
     '</div>';
 
   var fill = host.querySelector(".gfill");
@@ -1349,7 +1371,7 @@ function renderTopSku(data){
   var tab = activeTab(data);
   var group = tab ? tab.group : "";
   var titleEl = document.getElementById("topSkuTitle");
-  if (titleEl) titleEl.textContent = group ? ("Top 5 SKU: "+group) : "Top 5 SKU";
+  if (titleEl) titleEl.textContent = group ? ("Top 5 SKU: "+groupLabel(group)) : "Top 5 SKU";
   host.innerHTML = "";
   if (!tab) return;
   var sku = getTopSku(data, group);
@@ -1360,9 +1382,10 @@ function renderTopSku(data){
   }
   var html = '<div class="sku">';
   sku.forEach(function(s,i){
+    var dispName = String(s.name).replace(/^APPLE\s+/i, "");
     html += '<div class="srow">'+
       '<span class="rank">'+(i+1)+'</span>'+
-      '<span class="nm" title="'+esc(s.name)+'">'+esc(s.name)+'</span>'+
+      '<span class="nm" title="'+esc(dispName)+'">'+esc(dispName)+'</span>'+
       '<span class="v"><span class="v-rp">Rp '+fmtInt(s.value)+'</span><span class="v-qty">'+fmtInt(s.qty)+' qty</span></span>'+
     '</div>';
   });
@@ -1399,7 +1422,7 @@ function renderRunrate(data){
   var tab = activeTab(data);
   var group = tab ? tab.group : "";
   var titleEl = document.getElementById("runrateTitle");
-  if (titleEl) titleEl.textContent = group ? ("Runrate Harian: "+group) : "Runrate Harian";
+  if (titleEl) titleEl.textContent = group ? ("Runrate Daily: "+groupLabel(group)) : "Runrate Daily";
 
   if (typeof echarts === "undefined"){
     chartEl.innerHTML = "";
@@ -1426,7 +1449,7 @@ function renderRunrate(data){
 
   var barData = daily.map(function(d){
     var base = d.isWeekend ? c.weekend : c.weekday;
-    return { value: +d.value.toFixed(0), itemStyle: { color: vGrad(base) } };
+    return { value: +d.value.toFixed(0), itemStyle: { color: base } };
   });
   var qtys = daily.map(function(d){ return +d.qty.toFixed(0); });
 
@@ -1451,8 +1474,8 @@ function renderRunrate(data){
       top: 0, left: 0, itemWidth: 12, itemHeight: 12, itemGap: 14,
       textStyle: { color: c.muted, fontSize: 12, fontFamily: FONT_UI },
       data: [
-        { name: "Value (hari kerja)", icon: "rect" },
-        { name: "Value (akhir pekan)", icon: "rect" },
+        { name: "Value (weekday)", icon: "rect", itemStyle: { color: c.weekday } },
+        { name: "Value (weekend)", icon: "rect", itemStyle: { color: c.weekend } },
         { name: "Qty", icon: "line" }
       ]
     },
@@ -1481,8 +1504,8 @@ function renderRunrate(data){
     ],
     series: [
       {
-        name: "Value (hari kerja)", type: "bar", stack: "val", yAxisIndex: 0, barMaxWidth: 16,
-        itemStyle: { borderRadius: [8,8,0,0] },
+        name: "Value (weekday)", type: "bar", stack: "val", yAxisIndex: 0, barMaxWidth: 16,
+        itemStyle: { borderRadius: [8,8,0,0], color: c.weekday },
         legendHoverLink: false,
         label: { show: true, position: "top", distance: 2, color: c.muted,
           fontSize: 9, fontFamily: FONT_UI, interval: 0,
@@ -1496,8 +1519,8 @@ function renderRunrate(data){
         data: barData.map(function(b,d){ return { value: daily[d].isWeekend ? 0 : b.value, itemStyle: b.itemStyle }; })
       },
       {
-        name: "Value (akhir pekan)", type: "bar", stack: "val", yAxisIndex: 0, barMaxWidth: 16,
-        itemStyle: { borderRadius: [8,8,0,0] },
+        name: "Value (weekend)", type: "bar", stack: "val", yAxisIndex: 0, barMaxWidth: 16,
+        itemStyle: { borderRadius: [8,8,0,0], color: c.weekend },
         legendHoverLink: false,
         label: { show: true, position: "top", distance: 2, color: c.muted,
           fontSize: 9, fontFamily: FONT_UI, interval: 0,
@@ -1535,7 +1558,7 @@ function renderAr(data){
   var tab = activeTab(data);
   var group = tab ? tab.group : "";
   var titleEl = document.getElementById("arTitle");
-  if (titleEl) titleEl.textContent = group ? ("AR %: "+group) : "AR %";
+  if (titleEl) titleEl.textContent = group ? ("AR %: "+groupLabel(group)) : "AR %";
   host.innerHTML = "";
 
   var ar = (data.allTab && tab === data.allTab)
@@ -1546,21 +1569,26 @@ function renderAr(data){
     return;
   }
 
-  function card(lbl,pct,sub,kind){
+  function col(lbl,pct,frac,kind){
     var has = !(pct===null||pct===undefined||isNaN(pct));
-    var v = has ? fmtPct(pct) : "-";
+    var tone = has ? arTone(kind, pct) : "";
     var attr = has ? ' data-count="'+pct+'" data-kind="pct"' : "";
-    var shown = has ? "0%" : v;
-    var tone = arTone(kind, pct);
-    var dot = tone ? '<span class="tl-dot tl-'+tone+'"></span>' : '';
-    var cls = tone ? 'tl-'+tone : '';
-    return '<div class="ar-card"><div class="lbl">'+dot+lbl+'</div><div class="big"><span class="'+cls+'"'+attr+'>'+shown+'</span></div><div class="sub">'+sub+'</div></div>';
+    var shown = has ? "0%" : "-";
+    var w = has ? Math.max(0, Math.min(100, pct)) : 0;
+    var fillCls = tone ? " "+tone : "";
+    var tick = (has && pct > 100) ? '<span class="ar-bar-tick"></span>' : '';
+    return '<div class="ar-col">'+
+      '<div class="ar-col-label">'+lbl+'</div>'+
+      '<div class="ar-col-pct"'+attr+'>'+shown+'</div>'+
+      '<div class="ar-bar"><div class="ar-bar-fill'+fillCls+'" style="width:'+w+'%"></div>'+tick+'</div>'+
+      '<div class="ar-col-frac">'+frac+'</div>'+
+    '</div>';
   }
   host.insertAdjacentHTML("beforeend",
-    '<div class="ar-overall">'+
-      card("ACC", ar.accPct, ar.accQty+"/"+ar.deviceQty, "acc")+
-      card("Insurance", ar.insPct, ar.insQty+"/"+ar.deviceQty, "ins")+
-      card("Provider", ar.provPct, ar.provQty+"/"+ar.deviceQty, "prov")+
+    '<div class="ar-strip">'+
+      col("ACC", ar.accPct, ar.accQty+"/"+ar.deviceQty, "acc")+
+      col("Insurance", ar.insPct, ar.insQty+"/"+ar.deviceQty, "ins")+
+      col("Provider", ar.provPct, ar.provQty+"/"+ar.deviceQty, "prov")+
     '</div>'
   );
 
@@ -1572,9 +1600,9 @@ function renderAr(data){
   function pctCell(kind, pct){
     if (pct === null || pct === undefined || isNaN(pct)) return '<td>-</td>';
     var tone = arTone(kind, pct);
-    return '<td><span class="tl-dot tl-'+tone+'"></span><span class="tl-'+tone+'">'+fmtPct(pct)+'</span></td>';
+    return '<td><span class="ar-pill ar-pill-'+tone+'">'+fmtPct(pct)+'</span></td>';
   }
-  var tbl = '<div class="ar-tbl-wrap" tabindex="0" role="region" aria-label="Tabel AR per salesman, scroll untuk melihat semua"><table class="ar-fl-tbl"><thead><tr>'+
+  var tbl = '<div class="ar-tbl-wrap" tabindex="0" role="region" aria-label="AR table per salesman, scroll to see all"><table class="ar-fl-tbl"><thead><tr>'+
     '<th>Salesman</th><th>DEVICE</th><th>ACC</th><th>INS</th><th>PROV</th></tr></thead><tbody>';
   names.forEach(function(n){
     var p = perFl[n];
