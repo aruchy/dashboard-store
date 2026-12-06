@@ -26,6 +26,7 @@
   --accent-solid:#3b82f6;
   --tint:rgba(91,168,255,.13);
   --success:#34d399;
+  --warning:#fbbf24;
   --danger:#fb7185;
   --chip:rgba(255,255,255,.06);
   --cyan:#38bdf8;
@@ -56,6 +57,7 @@ html[data-theme="light"]{
   --accent-solid:#2563eb;
   --tint:#eff6ff;
   --success:#15803d;
+  --warning:#b45309;
   --danger:#dc2626;
   --chip:#eef2f7;
   --cyan:#0284c7;
@@ -264,22 +266,32 @@ table.grid-tbl td.sparkcell{padding:2px 4px;width:92px}
 .ar-fl-tbl th:first-child{text-align:left}
 .ar-fl-tbl td{padding:6px 5px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--font-mono);white-space:nowrap}
 .ar-fl-tbl td:first-child{text-align:left;font-family:var(--font-ui);white-space:normal;word-break:break-word;line-height:1.3}
+.ar-fl-tbl tbody tr:hover{background:var(--chip)}
+.tl-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;background:var(--muted)}
+.tl-dot.tl-good{background:var(--success)}
+.tl-dot.tl-warn{background:var(--warning)}
+.tl-dot.tl-bad{background:var(--danger)}
+.tl-good{color:var(--success)}
+.tl-warn{color:var(--warning)}
+.tl-bad{color:var(--danger)}
 .empty,.err{padding:16px;text-align:center;color:var(--muted);font-size:13px}
 .err{color:var(--danger)}
 
-/* ===== zoom overlay (fullscreen) ===== */
-.zoom-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:stretch;justify-content:center;padding:0}
+/* ===== zoom overlay (floating modal) ===== */
+.zoom-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:clamp(12px,3vh,32px)}
 .zoom-overlay[hidden]{display:none}
-.zoom-backdrop{position:absolute;inset:0;background:rgba(8,10,14,.74);backdrop-filter:blur(4px);opacity:0;transition:opacity .3s ease-out}
+.zoom-backdrop{position:absolute;inset:0;background:rgba(8,10,14,.62);backdrop-filter:blur(6px);opacity:0;transition:opacity .3s ease-out}
 .zoom-sheet{
-  position:relative;z-index:1;width:100vw;height:100dvh;max-height:100dvh;overflow:auto;
-  background:var(--canvas);border:0;border-radius:0;padding:14px 18px 18px;box-shadow:none;
-  opacity:0;transform:scale(.985);transform-origin:center center;
+  position:relative;z-index:1;width:min(92vw,1100px);max-width:92vw;max-height:88dvh;overflow:auto;
+  background:var(--card-solid);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px 20px;
+  box-shadow:0 24px 64px rgba(0,0,0,.42);
+  opacity:0;transform:scale(.96);transform-origin:center center;
   transition:opacity .3s ease-out,transform .3s ease-out;
   display:flex;flex-direction:column;
 }
 .zoom-overlay.open .zoom-backdrop{opacity:1}
 .zoom-overlay.open .zoom-sheet{opacity:1;transform:scale(1)}
+.zoom-overlay.chart-zoom .zoom-sheet{height:88dvh}
 .zoom-close{
   position:absolute;top:14px;right:16px;z-index:2;
   appearance:none;border:1px solid var(--border);background:var(--card-solid);
@@ -347,8 +359,8 @@ table.grid-tbl td.sparkcell{padding:2px 4px;width:92px}
   header.top .status{max-width:none;flex-basis:100%}
   .strip{flex-wrap:wrap}
   .strip .s{flex:1 1 120px}
-  .zoom-overlay{padding:0}
-  .zoom-sheet{padding:12px 12px 18px}
+  .zoom-overlay{padding:8px}
+  .zoom-sheet{width:100%;max-width:100%;max-height:92dvh;padding:12px 12px 16px}
   .zoom-content .panel-head{padding-right:84px}
   .ar-overall{gap:6px}
 }
@@ -6268,29 +6280,29 @@ window.__DASHBOARD_DATA__ = {
  "brandTopSku": {
   "Apple": [
    {
-    "name": "APPLE iPhone 18 Pro Max 256 GB Burgundy",
-    "value": 629978999,
-    "qty": 21
+    "name": "APPLE iPhone 18 Pro Max 256 GB",
+    "value": 957567999,
+    "qty": 32
    },
    {
-    "name": "APPLE iPhone 18 Pro 256 GB Burgundy",
-    "value": 219491999,
-    "qty": 8
+    "name": "APPLE iPhone 18 Pro 256 GB",
+    "value": 438483998,
+    "qty": 16
    },
    {
-    "name": "APPLE iPhone 18 Pro Max 256 GB Glacier",
-    "value": 149495000,
+    "name": "iPhone 17 256 GB",
+    "value": 240188000,
+    "qty": 12
+   },
+   {
+    "name": "APPLE iPhone 18 Pro 512 GB",
+    "value": 193993999,
+    "qty": 6
+   },
+   {
+    "name": "APPLE iPhone 18 Pro Max 512 GB",
+    "value": 174360160,
     "qty": 5
-   },
-   {
-    "name": "APPLE iPhone 18 Pro 512 GB Burgundy",
-    "value": 129495999,
-    "qty": 4
-   },
-   {
-    "name": "APPLE iPhone 18 Pro Max 256 GB Black",
-    "value": 118096000,
-    "qty": 4
    }
   ],
   "Accy 3P": [
@@ -6300,7 +6312,7 @@ window.__DASHBOARD_DATA__ = {
     "qty": 56
    },
    {
-    "name": "JBL CHARGE 5 Red",
+    "name": "JBL CHARGE 5",
     "value": 3199000,
     "qty": 1
    },
@@ -6310,41 +6322,41 @@ window.__DASHBOARD_DATA__ = {
     "qty": 5
    },
    {
+    "name": "HAKII LIGHT II",
+    "value": 2798000,
+    "qty": 2
+   },
+   {
     "name": "FORTEGIE Ftg Nanometer Tempered For Iphone 18 Pro Max Clear",
     "value": 2010746,
     "qty": 6
-   },
-   {
-    "name": "REDIGO Protect Anti Spy",
-    "value": 1990000,
-    "qty": 10
    }
   ],
   "Samsung": [
    {
-    "name": "(PWP) SAMSUNG Galaxy Z Fold8 12GB+512GB LAVENDER",
-    "value": 108096000,
+    "name": "(PWP) SAMSUNG Galaxy Z Fold8 12GB+512GB",
+    "value": 133345000,
+    "qty": 5
+   },
+   {
+    "name": "SAMSUNG Galaxy S26 Ultra 12GB/512GB",
+    "value": 96248936,
     "qty": 4
    },
    {
-    "name": "(PWP) SAMSUNG Galaxy Z Fold8 Ultra 12GB+512GB Graphite",
+    "name": "(PWP) SAMSUNG Galaxy Z Fold8 12GB+256GB",
+    "value": 94846000,
+    "qty": 4
+   },
+   {
+    "name": "(PWP) SAMSUNG Galaxy Z Fold8 Ultra 12GB+512GB",
     "value": 94697000,
     "qty": 3
    },
    {
-    "name": "SAMSUNG Galaxy S25 Ultra 12GB_256GB GBTITANIUM BLACK",
+    "name": "SAMSUNG Galaxy S25 Ultra 12GB_256GB GB",
     "value": 70496000,
     "qty": 4
-   },
-   {
-    "name": "(PWP) SAMSUNG Galaxy A57 5G 8GB+256GB Dark Blue",
-    "value": 50267932,
-    "qty": 7
-   },
-   {
-    "name": "SAMSUNG Galaxy S26 Ultra 12GB/512GB COBALT VIOLET",
-    "value": 49998000,
-    "qty": 2
    }
   ],
   "VAS-Insurance": [
@@ -6430,7 +6442,7 @@ window.__DASHBOARD_DATA__ = {
   ],
   "Huawei": [
    {
-    "name": "HUAWEI Mate X7 16 GB+512 GB Black",
+    "name": "HUAWEI Mate X7 16 GB+512 GB",
     "value": 20999000,
     "qty": 1
    },
@@ -6445,57 +6457,57 @@ window.__DASHBOARD_DATA__ = {
     "qty": 1
    },
    {
-    "name": "HUAWEI Matepad 12X 2026 12GB+256GB Greenery",
-    "value": 9299000,
-    "qty": 1
+    "name": "HUAWEI Watch Fit 5",
+    "value": 9495000,
+    "qty": 5
    },
    {
-    "name": "Huawei Matepad 11.5 2025 AI VERSION 8GB+256GB Violet Inbox KeyBoard",
-    "value": 7999000,
+    "name": "HUAWEI Matepad 12X 2026 12GB+256GB Greenery",
+    "value": 9299000,
     "qty": 1
    }
   ],
   "Vivo": [
    {
-    "name": "VIVO Y31d 4GB+128GB STARLIGHT GRAY",
+    "name": "VIVO Y31d 4GB+128GB",
     "value": 3599000,
     "qty": 1
    },
    {
-    "name": "VIVO Y05 4+128GB BLACK",
+    "name": "VIVO Y05 4+128GB",
     "value": 2999000,
     "qty": 1
    },
    {
-    "name": "VIVO Y05E 4GB+64GB Black",
+    "name": "VIVO Y05E 4GB+64GB",
     "value": 2299000,
     "qty": 1
    }
   ],
   "Xiaomi": [
    {
-    "name": "XIAOMI Redmi Note 17 Pro 5G 8GB+256GB Purple",
-    "value": 5999000,
-    "qty": 1
+    "name": "XIAOMI Redmi Note 17 Pro 5G 8GB+256GB",
+    "value": 11798000,
+    "qty": 2
    },
    {
-    "name": "XIAOMI Redmi Note 17 Pro 5G 8GB+256GB Black",
-    "value": 5799000,
-    "qty": 1
-   },
-   {
-    "name": "XIAOMI Redmi 17 4 GB+128 GB Black",
+    "name": "XIAOMI Redmi 17 4 GB+128 GB",
     "value": 5798000,
     "qty": 2
    },
    {
-    "name": "XIAOMI Redmi Note 17 5G 8GB+256GB Black",
+    "name": "XIAOMI Redmi Note 17 5G 8GB+256GB",
     "value": 5199000,
     "qty": 1
    },
    {
-    "name": "XIAOMI Redmi Note 17 5G 6GB+128GB Black",
+    "name": "XIAOMI Redmi Note 17 5G 6GB+128GB",
     "value": 4599000,
+    "qty": 1
+   },
+   {
+    "name": "XIAOMI Redmi Note 17 6GB+256GB",
+    "value": 4299000,
     "qty": 1
    }
   ],
@@ -6506,7 +6518,7 @@ window.__DASHBOARD_DATA__ = {
     "qty": 2
    },
    {
-    "name": "INFINIX Smart 20 4GB+128GB Sunlike Orange",
+    "name": "INFINIX Smart 20 4GB+128GB Sunlike",
     "value": 2399000,
     "qty": 1
    }
@@ -6783,29 +6795,29 @@ window.__DASHBOARD_DATA__ = {
   },
   "topSku": [
    {
-    "name": "APPLE iPhone 18 Pro Max 256 GB Burgundy",
-    "value": 629978999,
-    "qty": 21
+    "name": "APPLE iPhone 18 Pro Max 256 GB",
+    "value": 957567999,
+    "qty": 32
    },
    {
-    "name": "APPLE iPhone 18 Pro 256 GB Burgundy",
-    "value": 219491999,
-    "qty": 8
+    "name": "APPLE iPhone 18 Pro 256 GB",
+    "value": 438483998,
+    "qty": 16
    },
    {
-    "name": "APPLE iPhone 18 Pro Max 256 GB Glacier",
-    "value": 149495000,
+    "name": "iPhone 17 256 GB",
+    "value": 240188000,
+    "qty": 12
+   },
+   {
+    "name": "APPLE iPhone 18 Pro 512 GB",
+    "value": 193993999,
+    "qty": 6
+   },
+   {
+    "name": "APPLE iPhone 18 Pro Max 512 GB",
+    "value": 174360160,
     "qty": 5
-   },
-   {
-    "name": "APPLE iPhone 18 Pro 512 GB Burgundy",
-    "value": 129495999,
-    "qty": 4
-   },
-   {
-    "name": "APPLE iPhone 18 Pro Max 256 GB Black",
-    "value": 118096000,
-    "qty": 4
    }
   ]
  }
@@ -7312,7 +7324,7 @@ function renderRunrate(data){
       formatter: function(ps){
         var i = ps[0].dataIndex;
         var d = daily[i];
-        return "<strong>"+esc(d.date)+" ("+esc(d.weekday)+")</strong>"+
+        return "<strong>"+esc(fullDateId(d.date))+"</strong>"+
           (d.isWeekend ? ' <span style="color:'+c.weekend+'">(Akhir Pekan)</span>' : '')+
           "<br/>Value: <b>Rp "+fmtInt(d.value)+"</b>"+
           "<br/>Qty: <b>"+fmtInt(d.qty)+"</b>";
@@ -7353,7 +7365,7 @@ function renderRunrate(data){
           formatter: function(p){
             var d = daily[p.dataIndex];
             if (!d || d.value <= 0 || p.value <= 0) return "";
-            if (p.dataIndex === peakIdx) return days[p.dataIndex] + "\nRp " + fmtInt(d.value);
+            if (p.dataIndex === peakIdx) return shortDateId(d.date) + " · Rp" + fmtInt(d.value);
             return String(days[p.dataIndex]);
           }
         },
@@ -7368,7 +7380,7 @@ function renderRunrate(data){
           formatter: function(p){
             var d = daily[p.dataIndex];
             if (!d || d.value <= 0 || p.value <= 0) return "";
-            if (p.dataIndex === peakIdx) return days[p.dataIndex] + "\nRp " + fmtInt(d.value);
+            if (p.dataIndex === peakIdx) return shortDateId(d.date) + " · Rp" + fmtInt(d.value);
             return String(days[p.dataIndex]);
           }
         },
@@ -7387,6 +7399,12 @@ function renderRunrate(data){
   runrateChart.resize();
 }
 
+function arTone(kind, pct){
+  if (pct === null || pct === undefined || isNaN(pct)) return "";
+  if (kind === "acc") return pct > 70 ? "good" : (pct < 30 ? "bad" : "warn");
+  if (kind === "ins") return pct > 40 ? "good" : (pct < 20 ? "bad" : "warn");
+  return pct > 20 ? "good" : (pct < 10 ? "bad" : "warn");
+}
 function renderAr(data){
   var host = document.getElementById("arPanel");
   if (!host) return;
@@ -7404,18 +7422,21 @@ function renderAr(data){
     return;
   }
 
-  function card(lbl,pct,sub){
+  function card(lbl,pct,sub,kind){
     var has = !(pct===null||pct===undefined||isNaN(pct));
     var v = has ? fmtPct(pct) : "-";
     var attr = has ? ' data-count="'+pct+'" data-kind="pct"' : "";
     var shown = has ? "0,0%" : v;
-    return '<div class="ar-card"><div class="lbl">'+lbl+'</div><div class="big"'+attr+'>'+shown+'</div><div class="sub">'+sub+'</div></div>';
+    var tone = arTone(kind, pct);
+    var dot = tone ? '<span class="tl-dot tl-'+tone+'"></span>' : '';
+    var cls = tone ? 'tl-'+tone : '';
+    return '<div class="ar-card"><div class="lbl">'+dot+lbl+'</div><div class="big"><span class="'+cls+'"'+attr+'>'+shown+'</span></div><div class="sub">'+sub+'</div></div>';
   }
   host.insertAdjacentHTML("beforeend",
     '<div class="ar-overall">'+
-      card("ACC", ar.accPct, ar.accQty+"/"+ar.deviceQty)+
-      card("Insurance", ar.insPct, ar.insQty+"/"+ar.deviceQty)+
-      card("Provider", ar.provPct, ar.provQty+"/"+ar.deviceQty)+
+      card("ACC", ar.accPct, ar.accQty+"/"+ar.deviceQty, "acc")+
+      card("Insurance", ar.insPct, ar.insQty+"/"+ar.deviceQty, "ins")+
+      card("Provider", ar.provPct, ar.provQty+"/"+ar.deviceQty, "prov")+
     '</div>'
   );
 
@@ -7424,22 +7445,32 @@ function renderAr(data){
     .filter(function(n){ return perFl[n]; });
   Object.keys(perFl).forEach(function(n){ if (names.indexOf(n) < 0) names.push(n); });
 
+  function pctCell(kind, pct){
+    if (pct === null || pct === undefined || isNaN(pct)) return '<td>-</td>';
+    var tone = arTone(kind, pct);
+    return '<td><span class="tl-dot tl-'+tone+'"></span><span class="tl-'+tone+'">'+fmtPct(pct)+'</span></td>';
+  }
   var tbl = '<table class="ar-fl-tbl"><thead><tr>'+
-    '<th>FL</th><th>Device</th><th>ACC</th><th>Ins</th><th>Prov</th></tr></thead><tbody>';
+    '<th>FL</th><th>DEVICE</th><th>ACC</th><th>INS</th><th>PROV</th></tr></thead><tbody>';
   names.forEach(function(n){
     var p = perFl[n];
     tbl += '<tr><td title="'+esc(n)+'">'+esc(n)+'</td>'+
       '<td>'+fmtInt(p.deviceQty)+'</td>'+
-      '<td>'+fmtPct(p.accPct)+'</td>'+
-      '<td>'+fmtPct(p.insPct)+'</td>'+
-      '<td>'+fmtPct(p.provPct)+'</td></tr>';
+      pctCell("acc", p.accPct)+
+      pctCell("ins", p.insPct)+
+      pctCell("prov", p.provPct)+'</tr>';
   });
   tbl += '</tbody></table>';
   host.insertAdjacentHTML("beforeend", tbl);
   animateCounts(host);
 }
 
+function resetViewState(){
+  activeBrandIndex = 0;
+  if (zoomState.panel) closeZoom();
+}
 function renderAll(data){
+  resetViewState();
   CURRENT = data;
   renderHeader(data);
   renderAchievement(data);
@@ -7519,6 +7550,7 @@ function openZoom(trigger){
   content.innerHTML = "";
   content.appendChild(panel);
   panel.classList.add("zoomed");
+  if (panel.querySelector("#donutChart, #runrateChart")) overlay.classList.add("chart-zoom");
 
   overlay.hidden = false;
   overlay.setAttribute("aria-hidden", "false");
@@ -7549,6 +7581,7 @@ function closeZoom(){
     }
     if (ph && ph.parentNode) ph.parentNode.removeChild(ph);
     if (panel) panel.classList.remove("zoomed");
+    if (overlay) overlay.classList.remove("chart-zoom");
     if (panel) tuneChartFonts(panel, false);
     if (overlay){ overlay.hidden = true; overlay.setAttribute("aria-hidden", "true"); }
     document.body.classList.remove("zoom-lock");
@@ -7654,12 +7687,21 @@ function titleBrand(b){
   if (!s) return "Lainnya";
   return s.toLowerCase().replace(/(^|\s)([a-z])/g, function(_,sp,ch){ return sp + ch.toUpperCase(); });
 }
+var STORE_BRAND_KEYWORDS = ["HUAWEI","SAMSUNG","OPPO","VIVO","XIAOMI"];
+function storeBrandKeyword(name){
+  var s = String(name==null?"":name).toUpperCase();
+  if (!s) return "";
+  for (var i=0;i<STORE_BRAND_KEYWORDS.length;i++){
+    if (s.indexOf(STORE_BRAND_KEYWORDS[i]) >= 0) return STORE_BRAND_KEYWORDS[i];
+  }
+  if (/\bSEP\b/.test(s) || /\bSES\b/.test(s)) return "SAMSUNG";
+  return "";
+}
 function storeIsCategoryMode(name){
-  return /(HUAWEI|SAMSUNG|XIAOMI|VIVO)\s+STORE/i.test(String(name==null?"":name));
+  return storeBrandKeyword(name) !== "";
 }
 function storeOwnBrand(name){
-  var m = String(name==null?"":name).match(/(HUAWEI|SAMSUNG|XIAOMI|VIVO)\s+STORE/i);
-  return m ? m[1].toUpperCase() : "";
+  return storeBrandKeyword(name);
 }
 function hasWord(s,w){
   return (" "+String(s).replace(/[^A-Z0-9]+/g," ").trim()+" ").indexOf(" "+w+" ") >= 0;
@@ -7725,6 +7767,17 @@ function monthName(m){
   return ["Januari","Februari","Maret","April","Mei","Juni","Juli",
     "Agustus","September","Oktober","November","Desember"][m-1]||String(m);
 }
+var HARI_ID = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+var BULAN_SINGKAT = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+function fullDateId(iso){
+  var y = +iso.slice(0,4), m = +iso.slice(5,7), d = +iso.slice(8,10);
+  var wd = new Date(Date.UTC(y, m-1, d)).getUTCDay();
+  return HARI_ID[wd] + ", " + d + " " + monthName(m) + " " + y;
+}
+function shortDateId(iso){
+  var m = +iso.slice(5,7), d = +iso.slice(8,10);
+  return d + " " + (BULAN_SINGKAT[m-1] || m);
+}
 
 var ERROR_RE = /^#(NAME\?|VALUE!|REF!|DIV\/0!|N\/A|NULL!|NUM!)$/;
 function isValidName(s){
@@ -7788,6 +7841,33 @@ function firstAppearanceFLs(salesRows, iSales){
   return order;
 }
 
+var COLOR_WORDS = {};
+("black white burgundy glacier lavender silver gold gray grey coklat cokelat violet blue green red pink purple orange yellow cream brown graphite titanium cobalt mist dark light phantom cosmic starlight midnight natural desert ultramarine teal coral mint navy maroon bronze copper platinum pearl opal sierra alpine pacific hitam putih biru merah hijau kuning ungu emas perak abu oranye krem rose sky ocean forest sunset aurora icy frost snow sand stone clay olive lime magenta cyan indigo beige ivory champagne space jet onyx azure crimson scarlet amber jade ruby sapphire emerald topaz quartz obsidian slate charcoal smoke ash moonlight").split(" ").forEach(function(w){ COLOR_WORDS[w] = 1; });
+function stripColorSuffix(name){
+  if (name === null || name === undefined) return "";
+  var s = String(name).replace(/\s+$/, "");
+  if (!s) return s;
+  var parts = s.split(/\s+/);
+  var punct = /[.,;:!?)\]]+$/;
+  while (parts.length > 0){
+    var last = parts[parts.length - 1];
+    var core = last.replace(punct, "");
+    var lower = core.toLowerCase();
+    if (COLOR_WORDS[lower]){
+      if (parts.length === 1) break;
+      parts.pop();
+      continue;
+    }
+    var m = core.match(/^(.*GB)([A-Za-z]+)$/i);
+    if (m && COLOR_WORDS[m[2].toLowerCase()]){
+      parts[parts.length - 1] = m[1];
+      continue;
+    }
+    break;
+  }
+  return parts.join(" ");
+}
+
 function parseWorkbook(wb){
   var sheetSales = wb.Sheets[wb.SheetNames[0]];
   var sheetTarget = wb.Sheets[wb.SheetNames[1]];
@@ -7843,6 +7923,8 @@ function parseWorkbook(wb){
     var fl = String(sr[iSales]==null?"":sr[iSales]).trim();
     var dt = excelDate(sr[iDate]);
     var productName = iName>=0 ? String(sr[iName]==null?"":sr[iName]).trim() : "";
+    var skuName = productName ? stripColorSuffix(productName) : "";
+    var skuKey = skuName.toLowerCase();
     var isGift = catU.indexOf("GIFT") !== -1;
     var isDevice = catU.indexOf("DEVICE") === 0;
     var g = isCategoryMode ? mapCategoryGroup(brandRaw, cat, isGift, ownBrand) : mapGroup(brandRaw, cat);
@@ -7863,9 +7945,9 @@ function parseWorkbook(wb){
       if (dt){ var fdk = isoDay(dt); fa.daily[fdk] = (fa.daily[fdk]||0) + net; }
     }
     if (productName){
-      if (!skuAll[productName]) skuAll[productName] = { name:productName, value:0, qty:0 };
-      skuAll[productName].value += net;
-      skuAll[productName].qty += qty;
+      if (!skuAll[skuKey]) skuAll[skuKey] = { name:skuName, value:0, qty:0 };
+      skuAll[skuKey].value += net;
+      skuAll[skuKey].qty += qty;
     }
 
     if (g){
@@ -7876,9 +7958,9 @@ function parseWorkbook(wb){
 
     if (g && productName){
       if (!skuMap[g]) skuMap[g] = {};
-      if (!skuMap[g][productName]) skuMap[g][productName] = { name:productName, value:0, qty:0 };
-      skuMap[g][productName].value += net;
-      skuMap[g][productName].qty += qty;
+      if (!skuMap[g][skuKey]) skuMap[g][skuKey] = { name:skuName, value:0, qty:0 };
+      skuMap[g][skuKey].value += net;
+      skuMap[g][skuKey].qty += qty;
     }
 
     if (isDevice){
@@ -8323,7 +8405,6 @@ function wireUpload(){
         if (!wb.SheetNames || wb.SheetNames.length < 2){
           throw new Error("File harus punya minimal 2 sheet (sales + target).");
         }
-        activeBrandIndex = 0;
         var parsed = parseWorkbook(wb);
         renderAll(parsed);
         setStatus("Sumber: "+file.name+" (dihitung ulang dari Excel)", false);
