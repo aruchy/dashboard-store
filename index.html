@@ -208,9 +208,9 @@ header.top .status #statusText{overflow:hidden;text-overflow:ellipsis;white-spac
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;
 }
 .panel-body{padding:0 var(--sp-4) var(--sp-4);min-width:0;min-height:0;display:flex;flex-direction:column}
-.panel-body::-webkit-scrollbar,.tbl-scroll::-webkit-scrollbar,.ar-tbl-wrap::-webkit-scrollbar,.donut-list::-webkit-scrollbar,.tabs::-webkit-scrollbar{width:6px;height:6px}
-.panel-body::-webkit-scrollbar-thumb,.tbl-scroll::-webkit-scrollbar-thumb,.ar-tbl-wrap::-webkit-scrollbar-thumb,.donut-list::-webkit-scrollbar-thumb,.tabs::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:var(--r-pill)}
-.panel-body::-webkit-scrollbar-track,.tbl-scroll::-webkit-scrollbar-track,.ar-tbl-wrap::-webkit-scrollbar-track,.donut-list::-webkit-scrollbar-track,.tabs::-webkit-scrollbar-track{background:transparent}
+/* Scrollbars hidden visually; scrolling stays fully functional (wheel/touch/drag/keyboard) */
+html,body,.tabs,.tbl-scroll,.ar-tbl-wrap,.donut-list,.panel-body,.zoom-sheet,.zoom-content,.zoom-content .donut-list{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,.tabs::-webkit-scrollbar,.tbl-scroll::-webkit-scrollbar,.ar-tbl-wrap::-webkit-scrollbar,.donut-list::-webkit-scrollbar,.panel-body::-webkit-scrollbar,.zoom-sheet::-webkit-scrollbar,.zoom-content::-webkit-scrollbar,.zoom-content .donut-list::-webkit-scrollbar{display:none;width:0;height:0}
 
 /* Maximise icon button (32x32 desktop, >=44px mobile) */
 .zoom-btn{
@@ -274,7 +274,7 @@ header.top .status #statusText{overflow:hidden;text-overflow:ellipsis;white-spac
 .brand-main{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0}
 .tabs{
   display:flex;flex-wrap:nowrap;align-items:center;gap:var(--sp-1);
-  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
   background:var(--chip);border:1px solid var(--border);border-radius:var(--r-card);
   padding:var(--sp-1);margin-bottom:var(--sp-3);flex:0 0 auto;max-width:100%;
 }
@@ -288,7 +288,10 @@ header.top .status #statusText{overflow:hidden;text-overflow:ellipsis;white-spac
 .tab:hover:not(.active){background:var(--surface-hover);color:var(--ink);border-color:var(--border)}
 .tab.active{background:var(--accent-solid);color:#fff;border-color:var(--accent-solid)}
 .tab.active:hover{filter:brightness(1.06)}
-.tab .t-ach{font-variant-numeric:tabular-nums;font-size:var(--fs-table);font-weight:700;opacity:.88;white-space:nowrap}
+.tab .t-ach{font-variant-numeric:tabular-nums;font-size:var(--fs-table);font-weight:700;white-space:nowrap;line-height:1;padding:1px 6px;border-radius:var(--r-pill)}
+.tab .t-ach.b-ok{background:var(--chip);background:color-mix(in srgb,var(--success) 20%,var(--card-solid));color:var(--success)}
+.tab .t-ach.b-warn{background:var(--chip);background:color-mix(in srgb,var(--warning) 20%,var(--card-solid));color:var(--warning)}
+.tab .t-ach.b-bad{background:var(--chip);background:color-mix(in srgb,var(--danger) 20%,var(--card-solid));color:var(--danger)}
 
 .tbl-scroll{flex:1 1 auto;min-height:90px;overflow:auto}
 table.grid-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-table);table-layout:auto}
@@ -464,6 +467,18 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
 .loading-text{font-size:var(--fs-body);font-weight:700;color:var(--ink)}
 .loading-sub{font-size:var(--fs-sm);color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* ===== v13.1: balance side columns (left & right) so the two stacked panels share height evenly ===== */
+@media (min-width:1181px){
+  .grid > .col:first-child > .panel,
+  .grid > .col:last-child > .panel{flex:1 1 0}
+  /* Achievement Store: spread hero + kv rows to fill its half (no dead space) */
+  .grid > .col:first-child > .panel:first-child .panel-body{justify-content:space-evenly}
+  /* Top 5 SKU: let the rows fill and distribute within its half */
+  .grid > .col:last-child > .panel:first-child .sku-body{justify-content:stretch}
+  #topSkuPanel{flex:1 1 auto}
+  .grid > .col:last-child .sku{flex:1 1 auto;justify-content:space-evenly}
+}
+
 @keyframes swapIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){
@@ -511,24 +526,24 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
       </div>
       <div class="status" id="dataStatus">
         <span class="dot" id="statusDot" aria-hidden="true"></span>
-        <span id="statusText">Belum ada data</span>
+        <span id="statusText">No data yet</span>
       </div>
     </div>
     <div class="header-actions">
-      <button type="button" class="btn theme-toggle" id="themeToggle" aria-label="Ganti tema">
+<button type="button" class="btn theme-toggle" id="themeToggle" aria-label="Toggle theme">
         <span class="theme-ico" id="themeIcon" aria-hidden="true"></span>
-        <span class="theme-txt" id="themeText">Terang</span>
+        <span class="theme-txt" id="themeText">Light</span>
       </button>
-      <button type="button" class="btn export-btn" id="exportPngBtn" disabled aria-label="Export dashboard ke PNG">
+      <button type="button" class="btn export-btn" id="exportPngBtn" disabled aria-label="Export dashboard to PNG">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span>Export PNG</span>
       </button>
-      <button type="button" class="btn btn-primary upload" id="uploadBtn" title="Unggah file Excel (.xlsx)">
+      <button type="button" class="btn btn-primary upload" id="uploadBtn" title="Upload Excel file (.xlsx)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        <span>Unggah Excel</span>
+        <span>Upload Excel</span>
       </button>
       <input type="file" id="fileInput" accept=".xlsx,.xls" hidden>
-      <button type="button" class="btn reset-btn" id="resetBtn" hidden aria-label="Kembali ke tampilan awal">Reset</button>
+      <button type="button" class="btn reset-btn" id="resetBtn" hidden aria-label="Back to initial view">Reset</button>
     </div>
   </header>
 
@@ -540,10 +555,10 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
         <div class="empty-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         </div>
-        <h2 class="empty-title">Belum ada data</h2>
-        <p class="empty-copy">Unggah file Excel raw toko untuk memulai.</p>
+        <h2 class="empty-title">No data yet</h2>
         <div class="empty-actions">
-          <button type="button" class="btn btn-primary" id="emptyUpload">Unggah Excel</button>
+          <button type="button" class="btn btn-primary" id="emptyUpload">Upload Excel</button>
+          <button type="button" class="btn" id="emptySample">View Sample</button>
         </div>
       </div>
     </div>
@@ -554,14 +569,14 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
         <section class="panel">
           <div class="panel-head">
             <h2 class="panel-title">Achievement Store</h2>
-            <button type="button" class="zoom-btn" data-zoom aria-label="Perbesar panel" title="Perbesar panel Achievement Store"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+            <button type="button" class="zoom-btn" data-zoom aria-label="Expand panel" title="Expand panel Achievement Store"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
           </div>
           <div class="panel-body" id="achievementPanel"></div>
         </section>
         <section class="panel grow">
           <div class="panel-head">
             <h2 class="panel-title">Kontribusi Device</h2>
-            <button type="button" class="zoom-btn" data-zoom aria-label="Perbesar panel" title="Perbesar panel Kontribusi Device"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+            <button type="button" class="zoom-btn" data-zoom aria-label="Expand panel" title="Expand panel Kontribusi Device"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
           </div>
           <div class="panel-body donut-panel-body">
             <div class="donut-wrap" id="donutWrap">
@@ -581,7 +596,7 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
         <section class="panel">
           <div class="panel-head">
             <h2 class="panel-title" id="brandPanelTitle">Achievement per Brand</h2>
-            <button type="button" class="zoom-btn" data-zoom aria-label="Perbesar panel" title="Perbesar panel Achievement per Brand"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+            <button type="button" class="zoom-btn" data-zoom aria-label="Expand panel" title="Expand panel Achievement per Brand"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
           </div>
           <div class="panel-body brand-body" id="flPanel">
             <div class="brand-main" id="brandMain"></div>
@@ -591,7 +606,7 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
         <section class="panel grow">
           <div class="panel-head">
             <h2 class="panel-title" id="runrateTitle">Runrate Harian</h2>
-            <button type="button" class="zoom-btn" data-zoom aria-label="Perbesar panel" title="Perbesar panel Runrate Harian"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+            <button type="button" class="zoom-btn" data-zoom aria-label="Expand panel" title="Expand panel Runrate Harian"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
           </div>
           <div class="panel-body chart-body">
             <div id="runrateChart"></div>
@@ -604,7 +619,7 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
         <section class="panel">
           <div class="panel-head">
             <h2 class="panel-title" id="topSkuTitle">Top 5 SKU</h2>
-            <button type="button" class="zoom-btn" data-zoom aria-label="Perbesar panel" title="Perbesar panel Top 5 SKU"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+            <button type="button" class="zoom-btn" data-zoom aria-label="Expand panel" title="Expand panel Top 5 SKU"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
           </div>
           <div class="panel-body sku-body"><div id="topSkuPanel"></div></div>
         </section>
@@ -619,8 +634,8 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
 
 <div id="zoomOverlay" class="zoom-overlay" hidden aria-hidden="true">
   <div class="zoom-backdrop" data-close></div>
-  <div class="zoom-sheet" role="dialog" aria-modal="true" aria-label="Panel diperbesar">
-    <button type="button" class="zoom-close" aria-label="Tutup panel">Tutup</button>
+  <div class="zoom-sheet" role="dialog" aria-modal="true" aria-label="Expanded panel">
+    <button type="button" class="zoom-close" aria-label="Close panel">Close</button>
     <div class="zoom-content" id="zoomContent"></div>
   </div>
 </div>
@@ -628,7 +643,7 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
 <div id="loadingOverlay" class="loading-overlay" hidden aria-hidden="true" role="status" aria-live="polite">
   <div class="loading-card">
     <div class="loading-spinner" aria-hidden="true"></div>
-    <div class="loading-text" id="loadingText">Memproses file…</div>
+    <div class="loading-text" id="loadingText">Processing file…</div>
     <div class="loading-sub" id="loadingSub" hidden></div>
   </div>
 </div>
@@ -755,6 +770,9 @@ var CURRENT = null;
 var CURRENT_DONUT_TOTAL = 0;
 var BOOT_VIEW = "empty";
 function bootView(){ return BOOT_VIEW; }
+var SAMPLE_DATA = {"meta":{"store":"BLIBLI STORE - AEON MALL DELTA MAS","mode":"brand","periodLabel":"November 2026","start":"2026-11-01","end":"2026-11-30","totalDays":30,"elapsedDays":30,"remainingDays":0,"sourceFile":"(unggahan)","hariKerjaWarning":false},"groupOrder":["Apple","Samsung","Huawei","Xiaomi","Oppo","Vivo","Infinix","Accy 3P","VAS - Insurance","VAS - Provider"],"store":{"target":4000000001,"actual":4435961076,"achievementPct":110.89902687227524,"estimatePct":110.89902687227524,"dailyTarget":null},"brandTargets":{"Apple":2560783966.9999995,"Samsung":854700177,"Xiaomi":135543118,"Huawei":158541070.99999997,"Oppo":117948204,"Vivo":32581732,"Infinix":32581732,"Accy 3P":47760000,"VAS - Insurance":38714000,"VAS - Provider":20845999.999999996},"brands":[{"group":"Apple","target":2560783966.9999995,"actual":2708674573,"achievementPct":105.7752082138056,"sharePct":61.061729951933415,"qty":141},{"group":"Samsung","target":854700177,"actual":1233634757,"achievementPct":144.33538101396698,"sharePct":27.809864330739227,"qty":166},{"group":"Huawei","target":158541070.99999997,"actual":99583000,"achievementPct":62.81211510170763,"sharePct":2.2449024753345244,"qty":20},{"group":"Xiaomi","target":135543118,"actual":42738000,"achievementPct":31.530925826864927,"sharePct":0.963443981310534,"qty":12},{"group":"Oppo","target":117948204,"actual":78189000,"achievementPct":66.29096276870821,"sharePct":1.762616908949631,"qty":11},{"group":"Vivo","target":32581732,"actual":8897000,"achievementPct":27.3067128536936,"sharePct":0.20056533065936216,"qty":3},{"group":"Infinix","target":32581732,"actual":11597000,"achievementPct":35.593565130300625,"sharePct":0.2614315094589888,"qty":3},{"group":"Accy 3P","target":47760000,"actual":64252468,"achievementPct":134.53196817420437,"sharePct":1.4484452613352914,"qty":239},{"group":"VAS - Insurance","target":38714000,"actual":116287703,"achievementPct":300.37635739009147,"sharePct":2.6214770825910647,"qty":136},{"group":"VAS - Provider","target":20845999.999999996,"actual":72107575,"achievementPct":345.90604912213377,"sharePct":1.6255231676879576,"qty":82}],"fls":[{"name":"IMAS GTN","workDays":30,"contributionPct":22.22222222222222,"target":888888889.111111,"actual":1082672637,"achievementPct":121.80067163204984,"estimatePct":121.80067163204984,"dailyTarget":null,"gap":193783747.88888896,"ar":{"deviceQty":60,"accQty":64,"accPct":106.66666666666667,"insQty":34,"insPct":56.666666666666664,"provQty":23,"provPct":38.333333333333336},"brands":[{"group":"Apple","target":569063103.7777777,"actual":813657559,"achievementPct":142.9819564119444,"dailyTarget":null,"estimatePct":142.9819564119444,"qty":42,"sparkline":[62045000,51284550,15199000,0,0,0,0,113295000,0,0,0,0,0,89497000,41147000,0,41147000,0,0,48983892,32498999,35448000,57498000,848000,62498000,34999000,0,57498000,40272118,29499000]},{"group":"Samsung","target":189933372.66666666,"actual":125139401,"achievementPct":65.88594686812613,"dailyTarget":null,"estimatePct":65.88594686812613,"qty":24,"sparkline":[23606501,0,0,0,0,0,13298000,7598000,0,19646000,0,0,0,3898000,18798000,0,0,0,0,3398900,26999000,0,0,0,7598000,0,0,299000,0,0]},{"group":"Huawei","target":35231349.111111104,"actual":40196000,"achievementPct":114.09157189306487,"dailyTarget":null,"estimatePct":114.09157189306487,"qty":4,"sparkline":[0,7999000,0,0,0,0,0,1899000,0,0,0,0,0,0,0,0,20999000,0,0,0,0,0,0,0,0,0,0,9299000,0,0]},{"group":"Xiaomi","target":30120692.888888888,"actual":2899000,"achievementPct":9.62461259006894,"dailyTarget":null,"estimatePct":9.62461259006894,"qty":1,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2899000,0,0,0,0,0,0,0,0,0,0,0]},{"group":"Oppo","target":26210712,"actual":26647000,"achievementPct":101.66454081827308,"dailyTarget":null,"estimatePct":101.66454081827308,"qty":3,"sparkline":[0,0,3099000,0,0,0,0,8549000,0,0,0,0,0,0,14999000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"group":"Vivo","target":7240384.888888888,"actual":5298000,"achievementPct":73.17290560244005,"dailyTarget":null,"estimatePct":73.17290560244005,"qty":2,"sparkline":[0,0,2299000,0,0,0,0,0,0,0,0,0,0,0,2999000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"group":"Infinix","target":7240384.888888888,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"group":"Accy 3P","target":10613333.333333332,"actual":14488126,"achievementPct":136.50872487437186,"dailyTarget":null,"estimatePct":136.50872487437186,"qty":48,"sparkline":[1146000,1206000,1747000,0,0,0,298000,547000,249000,755000,0,999000,0,597000,1405000,0,1048000,0,149000,1233126,258000,349000,349000,199000,1456000,0,0,498000,0,0]},{"group":"VAS - Insurance","target":8603111.11111111,"actual":31106550,"achievementPct":361.5732680683991,"dailyTarget":null,"estimatePct":361.5732680683991,"qty":34,"sparkline":[2095550,1998000,1049000,0,0,0,599000,2197000,0,699000,0,0,0,2598000,2497000,0,2297000,0,0,2788000,2798000,2398000,1998000,0,1698000,1499000,0,1898000,0,0]},{"group":"VAS - Provider","target":4632444.444444443,"actual":23241001,"achievementPct":501.70058764271334,"dailyTarget":null,"estimatePct":501.70058764271334,"qty":23,"sparkline":[1870000,0,0,0,0,0,799500,1870000,0,0,0,0,0,5230000,0,660000,933481,0,0,5543020,4845000,0,500000,0,0,990000,0,0,0,0]}]},{"name":"AZZAHRA PUTRI AZMIR","workDays":30,"contributionPct":22.22222222222222,"target":888888889.111111,"actual":919643686,"achievementPct":103.45991464913502,"estimatePct":103.45991464913502,"dailyTarget":null,"gap":30754796.888888955,"ar":{"deviceQty":56,"accQty":80,"accPct":142.85714285714286,"insQty":29,"insPct":51.78571428571429,"provQty":14,"provPct":25},"brands":[{"group":"Apple","target":569063103.7777777,"actual":691788017,"achievementPct":121.56613430171481,"dailyTarget":null,"estimatePct":121.56613430171481,"qty":38,"sparkline":[0,20648000,0,0,0,20499000,0,50512160,0,20648000,20199000,0,0,146745000,50198000,30448000,0,5349000,30598000,0,24897000,14999000,23898000,64998000,0,28358857,42198000,51647000,44948000,0]},{"group":"Samsung","target":189933372.66666666,"actual":164419000,"achievementPct":86.56667213958002,"dailyTarget":null,"estimatePct":86.56667213958002,"qty":31,"sparkline":[17499000,0,749000,13547000,40539000,0,299000,33895000,0,0,8699000,399000,0,5999000,0,0,0,6598000,11249000,22498000,2449000,0,0,0,0,0,0,0,0,0]},{"group":"Huawei","target":35231349.111111104,"actual":5798000,"achievementPct":16.45693436749901,"dailyTarget":null,"estimatePct":16.45693436749901,"qty":3,"sparkline":[0,0,0,0,3399000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2399000,0,0,0,0,0,0,0,0,0]},{"group":"Xiaomi","target":30120692.888888888,"actual":5648000,"achievementPct":18.751228668061184,"dailyTarget":null,"estimatePct":18.751228668061184,"qty":2,"sparkline":[0,0,0,0,0,0,0,449000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5199000,0,0,0,0,0,0,0]},{"group":"Oppo","target":26210712,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"group":"Vivo","target":7240384.888888888,"actual":3599000,"achievementPct":49.70730223918115,"dailyTarget":null,"estimatePct":49.70730223918115,"qty":1,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3599000,0,0,0,0,0,0,0,0,0,0,0]},{"group":"Infinix","target":7240384.888888888,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"group":"Accy 3P","target":10613333.333333332,"actual":12566942,"achievementPct":118.40711683417086,"dailyTarget":null,"estimatePct":118.40711683417086,"qty":61,"sparkline":[0,0,45000,199000,342000,0,773400,1679542,0,324000,299000,299000,0,3682000,0,398000,0,348000,0,782000,1082000,0,199000,0,0,239000,1374000,343000,0,159000]},{"group":"VAS - Insurance","target":8603111.11111111,"actual":25466153,"achievementPct":296.01097406622927,"dailyTarget":null,"estimatePct":296.01097406622927,"qty":29,"sparkline":[0,0,0,0,0,999000,0,4083298,0,0,2009000,0,0,5395000,1998000,1998000,0,0,0,0,398000,0,399000,0,0,2193855,2996000,1998000,999000,0]},{"group":"VAS - Provider","target":4632444.444444443,"actual":10358574,"achievementPct":223.60924397966042,"dailyTarget":null,"estimatePct":223.60924397966042,"qty":14,"sparkline":[1000000,0,0,0,0,0,0,610500,0,2173074,990000,0,0,935000,1615000,500000,0,275000,0,0,0,0,275000,0,0,0,775000,275000,935000,0]}]},{"name":"TEUKU MOHAMMAD VARGAS","workDays":30,"contributionPct":22.22222222222222,"target":888888889.111111,"actual":1042818500,"achievementPct":117.31708122067074,"estimatePct":117.31708122067073,"dailyTarget":null,"gap":153929610.88888896,"ar":{"deviceQty":70,"accQty":74,"accPct":105.71428571428572,"insQty":33,"insPct":47.14285714285714,"provQty":17,"provPct":24.285714285714285},"brands":[{"group":"Apple","target":569063103.7777777,"actual":497534000,"achievementPct":87.43037401249086,"dailyTarget":null,"estimatePct":87.43037401249086,"qty":26,"sparkline":[52498000,18999000,0,0,0,0,24499000,0,27499000,0,0,0,0,59998000,27499000,0,8699000,27499000,0,47147000,0,0,8699000,0,0,68696000,0,62947000,35856000,26999000]},{"group":"Samsung","target":189933372.66666666,"actual":431400000,"achievementPct":227.13228009545622,"dailyTarget":null,"estimatePct":227.13228009545622,"qty":55,"sparkline":[12297000,13647000,35047000,0,0,0,33795000,47845000,31548000,0,17748000,0,26148000,46595000,37897000,22499000,8798000,0,3999000,7598000,4298000,15849000,2599000,2599000,0,0,5949000,18298000,36347000,0]},{"group":"Huawei","target":35231349.111111104,"actual":23396000,"achievementPct":66.40676724077386,"dailyTarget":null,"estimatePct":66.40676724077386,"qty":5,"sparkline":[0,1899000,0,0,0,0,0,0,0,0,4799000,0,0,0,0,0,0,0,0,0,6699000,0,0,0,0,9999000,0,0,0,0]},{"group":"Xiaomi","target":30120692.888888888,"actual":11798000,"achievementPct":39.16908566320571,"dailyTarget":null,"estimatePct":39.16908566320571,"qty":2,"sparkline":[0,0,0,5999000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5799000,0]},{"group":"Oppo","target":26210712,"actual":20297000,"achievementPct":77.43780481812169,"dailyTarget":null,"estimatePct":77.43780481812169,"qty":3,"sparkline":[3199000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8699000,8399000,0,0,0,0,0,0,0,0,0]},{"group":"Vivo","target":7240384.888888888,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"group":"Infinix","target":7240384.888888888,"actual":2399000,"achievementPct":33.133597685967096,"dailyTarget":null,"estimatePct":33.133597685967096,"qty":1,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2399000,0,0,0,0,0,0,0]},{"group":"Accy 3P","target":10613333.333333332,"actual":13449000,"achievementPct":126.71796482412061,"dailyTarget":null,"estimatePct":126.71796482412061,"qty":52,"sparkline":[1744000,1217000,0,0,0,0,1021000,199000,648000,0,0,199000,797000,1045000,0,299000,109000,0,0,1146000,0,796000,1848000,0,0,438000,0,797000,349000,797000]},{"group":"VAS - Insurance","target":8603111.11111111,"actual":28253000,"achievementPct":328.4044531693961,"dailyTarget":null,"estimatePct":328.4044531693961,"qty":33,"sparkline":[3231000,1398000,1299000,399000,0,0,1698000,599000,0,0,0,0,1299000,1998000,999000,999000,0,1299000,0,1898000,599000,699000,149000,0,0,4695000,0,1299000,2397000,1299000]},{"group":"VAS - Provider","target":4632444.444444443,"actual":14292500,"achievementPct":308.53041350858683,"dailyTarget":null,"estimatePct":308.53041350858683,"qty":17,"sparkline":[0,1710000,0,0,0,2500000,2805000,0,990000,0,1710000,0,0,0,680000,0,1980000,0,0,680000,0,0,627000,0,0,0,610500,0,0,0]}]},{"name":"ADITYA HERMAWAN","workDays":25,"contributionPct":18.51851851851852,"target":740740740.925926,"actual":740661254,"achievementPct":99.98926926500268,"estimatePct":99.98926926500268,"dailyTarget":null,"gap":-79486.92592597008,"ar":{"deviceQty":47,"accQty":62,"accPct":131.91489361702128,"insQty":25,"insPct":53.191489361702125,"provQty":21,"provPct":44.680851063829785},"brands":[{"group":"Apple","target":474219253.1481481,"actual":450927998,"achievementPct":95.08850494923456,"dailyTarget":null,"estimatePct":95.08850494923456,"qty":22,"sparkline":[0,0,0,449000,15499000,0,0,0,0,0,0,0,0,111944999,79945999,0,0,32499000,8699000,0,85446000,45748000,38698000,0,0,0,0,0,31999000,0]},{"group":"Samsung","target":158277810.55555558,"actual":187106356,"achievementPct":118.21388945377507,"dailyTarget":null,"estimatePct":118.21388945377507,"qty":26,"sparkline":[0,28147000,0,0,0,12198000,20848000,22897000,1999000,0,1899000,0,0,14748000,10249000,0,0,0,0,0,0,0,0,0,0,25028356,0,18248000,20597000,10248000]},{"group":"Huawei","target":29359457.59259259,"actual":21295000,"achievementPct":72.53199393360981,"dailyTarget":null,"estimatePct":72.53199393360981,"qty":6,"sparkline":[0,0,0,0,1799000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1899000,0,0,0,0,1699000,0,1899000,13999000,0]},{"group":"Xiaomi","target":25100577.40740741,"actual":12196000,"achievementPct":48.58852369029905,"dailyTarget":null,"estimatePct":48.58852369029905,"qty":4,"sparkline":[0,0,0,0,0,0,0,0,0,0,4299000,0,0,0,0,0,0,0,0,199000,0,0,0,0,0,0,4599000,3099000,0,0]},{"group":"Oppo","target":21842260.000000004,"actual":12599000,"achievementPct":57.68176003765178,"dailyTarget":null,"estimatePct":57.68176003765178,"qty":1,"sparkline":[0,0,0,0,0,0,0,0,0,0,12599000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"group":"Vivo","target":6033654.074074075,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"group":"Infinix","target":6033654.074074075,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"group":"Accy 3P","target":8844444.444444446,"actual":16945400,"achievementPct":191.5937185929648,"dailyTarget":null,"estimatePct":191.5937185929648,"qty":50,"sparkline":[0,498000,0,0,508000,697000,1896000,1046000,3199000,0,1095000,0,0,847000,0,0,0,349000,449000,0,1295000,3184400,349000,0,0,0,418000,149000,966000,0]},{"group":"VAS - Insurance","target":7169259.25925926,"actual":21376000,"achievementPct":298.1619052539133,"dailyTarget":null,"estimatePct":298.1619052539133,"qty":25,"sparkline":[0,999000,0,0,1498000,0,999000,999000,0,0,599000,0,0,4595000,2496000,0,0,1499000,0,0,2797000,1998000,1299000,0,0,0,0,0,1598000,0]},{"group":"VAS - Provider","target":3860370.37037037,"actual":18215500,"achievementPct":471.85886980715736,"dailyTarget":null,"estimatePct":471.85886980715736,"qty":21,"sparkline":[0,0,0,832500,500000,1615000,1615000,935000,0,0,0,0,3052500,935000,5730000,0,0,0,0,0,0,1498500,0,0,0,627000,875000,0,0,0]}]},{"name":"ADI SUPRIYANTO","workDays":20,"contributionPct":14.814814814814813,"target":592592592.7407407,"actual":650164999,"achievementPct":109.71534355382117,"estimatePct":109.71534355382117,"dailyTarget":null,"gap":57572406.25925934,"ar":{"deviceQty":46,"accQty":36,"accPct":78.26086956521739,"insQty":15,"insPct":32.608695652173914,"provQty":7,"provPct":15.217391304347828},"brands":[{"group":"Apple","target":379375402.51851845,"actual":254766999,"achievementPct":67.15432716741935,"dailyTarget":null,"estimatePct":67.15432716741937,"qty":13,"sparkline":[0,0,0,0,27499000,0,0,0,0,0,0,0,0,27498999,59998000,0,7199000,0,0,0,29999000,62447000,19699000,0,0,0,0,20427000,0,0]},{"group":"Samsung","target":126622248.44444443,"actual":325570000,"achievementPct":257.11911137231465,"dailyTarget":null,"estimatePct":257.11911137231465,"qty":30,"sparkline":[0,0,87693000,0,0,0,10999000,31197000,0,39096000,0,0,24648000,19197000,0,0,2899000,0,0,0,14496000,10249000,0,18499000,42999000,0,0,0,23598000,0]},{"group":"Huawei","target":23487566.074074067,"actual":8898000,"achievementPct":37.883874267507636,"dailyTarget":null,"estimatePct":37.883874267507636,"qty":2,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6999000,0,0,1899000,0,0,0,0,0,0,0,0,0]},{"group":"Xiaomi","target":20080461.925925925,"actual":10197000,"achievementPct":50.78070433646067,"dailyTarget":null,"estimatePct":50.78070433646067,"qty":3,"sparkline":[0,0,0,0,3999000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6198000,0,0]},{"group":"Oppo","target":17473808,"actual":18646000,"achievementPct":106.70828018712348,"dailyTarget":null,"estimatePct":106.70828018712348,"qty":4,"sparkline":[0,0,0,0,0,0,0,0,2799000,0,5299000,0,0,0,7849000,0,2699000,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"group":"Vivo","target":4826923.259259259,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"group":"Infinix","target":4826923.259259259,"actual":9198000,"achievementPct":190.55616810057856,"dailyTarget":null,"estimatePct":190.55616810057856,"qty":2,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4599000,0,0,4599000,0,0,0,0,0,0,0,0,0,0]},{"group":"Accy 3P","target":7075555.555555555,"actual":6803000,"achievementPct":96.1479271356784,"dailyTarget":null,"estimatePct":96.1479271356784,"qty":28,"sparkline":[0,0,0,0,798000,0,1277000,249000,0,0,0,0,0,447000,1902000,629000,0,0,0,109000,299000,447000,149000,0,0,0,0,149000,348000,0]},{"group":"VAS - Insurance","target":5735407.407407407,"actual":10086000,"achievementPct":175.85498785968903,"dailyTarget":null,"estimatePct":175.85498785968903,"qty":15,"sparkline":[0,0,0,0,0,0,0,1498000,149000,0,399000,0,1299000,0,2498000,0,0,399000,0,0,0,599000,799000,699000,0,0,0,748000,999000,0]},{"group":"VAS - Provider","target":3088296.2962962957,"actual":6000000,"achievementPct":194.2818766190157,"dailyTarget":null,"estimatePct":194.2818766190157,"qty":7,"sparkline":[0,0,0,0,0,0,680000,935000,627000,0,0,0,0,935000,0,0,0,0,0,0,0,500000,0,0,0,0,0,708000,1615000,0]}]}],"daily":[{"date":"2026-11-01","weekday":"Sun","isWeekend":true,"value":182231051,"qty":40},{"date":"2026-11-02","weekday":"Mon","isWeekend":false,"value":151649550,"qty":31},{"date":"2026-11-03","weekday":"Tue","isWeekend":false,"value":148226000,"qty":21},{"date":"2026-11-04","weekday":"Wed","isWeekend":false,"value":21425500,"qty":8},{"date":"2026-11-05","weekday":"Thu","isWeekend":false,"value":96380000,"qty":28},{"date":"2026-11-06","weekday":"Fri","isWeekend":false,"value":38508000,"qty":15},{"date":"2026-11-07","weekday":"Sat","isWeekend":true,"value":118198900,"qty":40},{"date":"2026-11-08","weekday":"Sun","isWeekend":true,"value":335583500,"qty":66},{"date":"2026-11-09","weekday":"Mon","isWeekend":false,"value":69707000,"qty":12},{"date":"2026-11-10","weekday":"Tue","isWeekend":false,"value":83341074,"qty":20},{"date":"2026-11-11","weekday":"Wed","isWeekend":false,"value":82642000,"qty":21},{"date":"2026-11-12","weekday":"Thu","isWeekend":false,"value":1896000,"qty":4},{"date":"2026-11-13","weekday":"Fri","isWeekend":false,"value":57243500,"qty":16},{"date":"2026-11-14","weekday":"Sat","isWeekend":true,"value":555359998,"qty":77},{"date":"2026-11-15","weekday":"Sun","isWeekend":true,"value":373398999,"qty":56},{"date":"2026-11-16","weekday":"Mon","isWeekend":false,"value":58430000,"qty":12},{"date":"2026-11-17","weekday":"Tue","isWeekend":false,"value":103406481,"qty":20},{"date":"2026-11-18","weekday":"Wed","isWeekend":false,"value":83113000,"qty":13},{"date":"2026-11-19","weekday":"Thu","isWeekend":false,"value":61641000,"qty":9},{"date":"2026-11-20","weekday":"Fri","isWeekend":false,"value":157301938,"qty":37},{"date":"2026-11-21","weekday":"Sat","isWeekend":true,"value":256748999,"qty":47},{"date":"2026-11-22","weekday":"Sun","isWeekend":true,"value":197208900,"qty":32},{"date":"2026-11-23","weekday":"Mon","isWeekend":false,"value":167629000,"qty":27},{"date":"2026-11-24","weekday":"Tue","isWeekend":false,"value":87842000,"qty":9},{"date":"2026-11-25","weekday":"Wed","isWeekend":false,"value":116249000,"qty":11},{"date":"2026-11-26","weekday":"Thu","isWeekend":false,"value":179462068,"qty":26},{"date":"2026-11-27","weekday":"Fri","isWeekend":false,"value":59794500,"qty":23},{"date":"2026-11-28","weekday":"Sat","isWeekend":true,"value":258721000,"qty":41},{"date":"2026-11-29","weekday":"Sun","isWeekend":true,"value":263621118,"qty":40},{"date":"2026-11-30","weekday":"Mon","isWeekend":false,"value":69001000,"qty":11}],"arOverall":{"deviceQty":279,"accQty":316,"accPct":113.26164874551972,"insQty":136,"insPct":48.74551971326165,"provQty":82,"provPct":29.39068100358423},"deviceBrands":[{"brand":"Apple","value":2698189975,"sharePct":65.02682004067388,"qty":117},{"brand":"Samsung","value":1208756437,"sharePct":29.13122798249414,"qty":114},{"brand":"Huawei","value":99583000,"sharePct":2.3999665998723563,"qty":18},{"brand":"Oppo","value":78189000,"sharePct":1.8843676980751698,"qty":11},{"brand":"Xiaomi","value":42738000,"sharePct":1.0299927954103085,"qty":12},{"brand":"Infinix","value":11597000,"sharePct":0.2794895982117401,"qty":3},{"brand":"Vivo","value":8897000,"sharePct":0.214419156272299,"qty":3},{"brand":"Philips","value":1399000,"sharePct":0.03371612899010299,"qty":1}],"brandTabs":[{"group":"Apple","target":2560783966.9999995,"actual":2708674573,"achievementPct":105.7752082138056,"qty":141,"fls":[{"fl":"IMAS GTN","target":569063103.7777777,"actual":813657559,"achievementPct":142.9819564119444,"dailyTarget":null,"estimatePct":142.9819564119444,"qty":42,"sparkline":[62045000,51284550,15199000,0,0,0,0,113295000,0,0,0,0,0,89497000,41147000,0,41147000,0,0,48983892,32498999,35448000,57498000,848000,62498000,34999000,0,57498000,40272118,29499000]},{"fl":"AZZAHRA PUTRI AZMIR","target":569063103.7777777,"actual":691788017,"achievementPct":121.56613430171481,"dailyTarget":null,"estimatePct":121.56613430171481,"qty":38,"sparkline":[0,20648000,0,0,0,20499000,0,50512160,0,20648000,20199000,0,0,146745000,50198000,30448000,0,5349000,30598000,0,24897000,14999000,23898000,64998000,0,28358857,42198000,51647000,44948000,0]},{"fl":"TEUKU MOHAMMAD VARGAS","target":569063103.7777777,"actual":497534000,"achievementPct":87.43037401249086,"dailyTarget":null,"estimatePct":87.43037401249086,"qty":26,"sparkline":[52498000,18999000,0,0,0,0,24499000,0,27499000,0,0,0,0,59998000,27499000,0,8699000,27499000,0,47147000,0,0,8699000,0,0,68696000,0,62947000,35856000,26999000]},{"fl":"ADITYA HERMAWAN","target":474219253.1481481,"actual":450927998,"achievementPct":95.08850494923456,"dailyTarget":null,"estimatePct":95.08850494923456,"qty":22,"sparkline":[0,0,0,449000,15499000,0,0,0,0,0,0,0,0,111944999,79945999,0,0,32499000,8699000,0,85446000,45748000,38698000,0,0,0,0,0,31999000,0]},{"fl":"ADI SUPRIYANTO","target":379375402.51851845,"actual":254766999,"achievementPct":67.15432716741935,"dailyTarget":null,"estimatePct":67.15432716741937,"qty":13,"sparkline":[0,0,0,0,27499000,0,0,0,0,0,0,0,0,27498999,59998000,0,7199000,0,0,0,29999000,62447000,19699000,0,0,0,0,20427000,0,0]}]},{"group":"Samsung","target":854700177,"actual":1233634757,"achievementPct":144.33538101396698,"qty":166,"fls":[{"fl":"IMAS GTN","target":189933372.66666666,"actual":125139401,"achievementPct":65.88594686812613,"dailyTarget":null,"estimatePct":65.88594686812613,"qty":24,"sparkline":[23606501,0,0,0,0,0,13298000,7598000,0,19646000,0,0,0,3898000,18798000,0,0,0,0,3398900,26999000,0,0,0,7598000,0,0,299000,0,0]},{"fl":"AZZAHRA PUTRI AZMIR","target":189933372.66666666,"actual":164419000,"achievementPct":86.56667213958002,"dailyTarget":null,"estimatePct":86.56667213958002,"qty":31,"sparkline":[17499000,0,749000,13547000,40539000,0,299000,33895000,0,0,8699000,399000,0,5999000,0,0,0,6598000,11249000,22498000,2449000,0,0,0,0,0,0,0,0,0]},{"fl":"TEUKU MOHAMMAD VARGAS","target":189933372.66666666,"actual":431400000,"achievementPct":227.13228009545622,"dailyTarget":null,"estimatePct":227.13228009545622,"qty":55,"sparkline":[12297000,13647000,35047000,0,0,0,33795000,47845000,31548000,0,17748000,0,26148000,46595000,37897000,22499000,8798000,0,3999000,7598000,4298000,15849000,2599000,2599000,0,0,5949000,18298000,36347000,0]},{"fl":"ADITYA HERMAWAN","target":158277810.55555558,"actual":187106356,"achievementPct":118.21388945377507,"dailyTarget":null,"estimatePct":118.21388945377507,"qty":26,"sparkline":[0,28147000,0,0,0,12198000,20848000,22897000,1999000,0,1899000,0,0,14748000,10249000,0,0,0,0,0,0,0,0,0,0,25028356,0,18248000,20597000,10248000]},{"fl":"ADI SUPRIYANTO","target":126622248.44444443,"actual":325570000,"achievementPct":257.11911137231465,"dailyTarget":null,"estimatePct":257.11911137231465,"qty":30,"sparkline":[0,0,87693000,0,0,0,10999000,31197000,0,39096000,0,0,24648000,19197000,0,0,2899000,0,0,0,14496000,10249000,0,18499000,42999000,0,0,0,23598000,0]}]},{"group":"Huawei","target":158541070.99999997,"actual":99583000,"achievementPct":62.81211510170763,"qty":20,"fls":[{"fl":"IMAS GTN","target":35231349.111111104,"actual":40196000,"achievementPct":114.09157189306487,"dailyTarget":null,"estimatePct":114.09157189306487,"qty":4,"sparkline":[0,7999000,0,0,0,0,0,1899000,0,0,0,0,0,0,0,0,20999000,0,0,0,0,0,0,0,0,0,0,9299000,0,0]},{"fl":"AZZAHRA PUTRI AZMIR","target":35231349.111111104,"actual":5798000,"achievementPct":16.45693436749901,"dailyTarget":null,"estimatePct":16.45693436749901,"qty":3,"sparkline":[0,0,0,0,3399000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2399000,0,0,0,0,0,0,0,0,0]},{"fl":"TEUKU MOHAMMAD VARGAS","target":35231349.111111104,"actual":23396000,"achievementPct":66.40676724077386,"dailyTarget":null,"estimatePct":66.40676724077386,"qty":5,"sparkline":[0,1899000,0,0,0,0,0,0,0,0,4799000,0,0,0,0,0,0,0,0,0,6699000,0,0,0,0,9999000,0,0,0,0]},{"fl":"ADITYA HERMAWAN","target":29359457.59259259,"actual":21295000,"achievementPct":72.53199393360981,"dailyTarget":null,"estimatePct":72.53199393360981,"qty":6,"sparkline":[0,0,0,0,1799000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1899000,0,0,0,0,1699000,0,1899000,13999000,0]},{"fl":"ADI SUPRIYANTO","target":23487566.074074067,"actual":8898000,"achievementPct":37.883874267507636,"dailyTarget":null,"estimatePct":37.883874267507636,"qty":2,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6999000,0,0,1899000,0,0,0,0,0,0,0,0,0]}]},{"group":"Xiaomi","target":135543118,"actual":42738000,"achievementPct":31.530925826864927,"qty":12,"fls":[{"fl":"IMAS GTN","target":30120692.888888888,"actual":2899000,"achievementPct":9.62461259006894,"dailyTarget":null,"estimatePct":9.62461259006894,"qty":1,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2899000,0,0,0,0,0,0,0,0,0,0,0]},{"fl":"AZZAHRA PUTRI AZMIR","target":30120692.888888888,"actual":5648000,"achievementPct":18.751228668061184,"dailyTarget":null,"estimatePct":18.751228668061184,"qty":2,"sparkline":[0,0,0,0,0,0,0,449000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5199000,0,0,0,0,0,0,0]},{"fl":"TEUKU MOHAMMAD VARGAS","target":30120692.888888888,"actual":11798000,"achievementPct":39.16908566320571,"dailyTarget":null,"estimatePct":39.16908566320571,"qty":2,"sparkline":[0,0,0,5999000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5799000,0]},{"fl":"ADITYA HERMAWAN","target":25100577.40740741,"actual":12196000,"achievementPct":48.58852369029905,"dailyTarget":null,"estimatePct":48.58852369029905,"qty":4,"sparkline":[0,0,0,0,0,0,0,0,0,0,4299000,0,0,0,0,0,0,0,0,199000,0,0,0,0,0,0,4599000,3099000,0,0]},{"fl":"ADI SUPRIYANTO","target":20080461.925925925,"actual":10197000,"achievementPct":50.78070433646067,"dailyTarget":null,"estimatePct":50.78070433646067,"qty":3,"sparkline":[0,0,0,0,3999000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6198000,0,0]}]},{"group":"Oppo","target":117948204,"actual":78189000,"achievementPct":66.29096276870821,"qty":11,"fls":[{"fl":"IMAS GTN","target":26210712,"actual":26647000,"achievementPct":101.66454081827308,"dailyTarget":null,"estimatePct":101.66454081827308,"qty":3,"sparkline":[0,0,3099000,0,0,0,0,8549000,0,0,0,0,0,0,14999000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"fl":"AZZAHRA PUTRI AZMIR","target":26210712,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"fl":"TEUKU MOHAMMAD VARGAS","target":26210712,"actual":20297000,"achievementPct":77.43780481812169,"dailyTarget":null,"estimatePct":77.43780481812169,"qty":3,"sparkline":[3199000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8699000,8399000,0,0,0,0,0,0,0,0,0]},{"fl":"ADITYA HERMAWAN","target":21842260.000000004,"actual":12599000,"achievementPct":57.68176003765178,"dailyTarget":null,"estimatePct":57.68176003765178,"qty":1,"sparkline":[0,0,0,0,0,0,0,0,0,0,12599000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"fl":"ADI SUPRIYANTO","target":17473808,"actual":18646000,"achievementPct":106.70828018712348,"dailyTarget":null,"estimatePct":106.70828018712348,"qty":4,"sparkline":[0,0,0,0,0,0,0,0,2799000,0,5299000,0,0,0,7849000,0,2699000,0,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"group":"Vivo","target":32581732,"actual":8897000,"achievementPct":27.3067128536936,"qty":3,"fls":[{"fl":"IMAS GTN","target":7240384.888888888,"actual":5298000,"achievementPct":73.17290560244005,"dailyTarget":null,"estimatePct":73.17290560244005,"qty":2,"sparkline":[0,0,2299000,0,0,0,0,0,0,0,0,0,0,0,2999000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"fl":"AZZAHRA PUTRI AZMIR","target":7240384.888888888,"actual":3599000,"achievementPct":49.70730223918115,"dailyTarget":null,"estimatePct":49.70730223918115,"qty":1,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3599000,0,0,0,0,0,0,0,0,0,0,0]},{"fl":"TEUKU MOHAMMAD VARGAS","target":7240384.888888888,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"fl":"ADITYA HERMAWAN","target":6033654.074074075,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"fl":"ADI SUPRIYANTO","target":4826923.259259259,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"group":"Infinix","target":32581732,"actual":11597000,"achievementPct":35.593565130300625,"qty":3,"fls":[{"fl":"IMAS GTN","target":7240384.888888888,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"fl":"AZZAHRA PUTRI AZMIR","target":7240384.888888888,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"fl":"TEUKU MOHAMMAD VARGAS","target":7240384.888888888,"actual":2399000,"achievementPct":33.133597685967096,"dailyTarget":null,"estimatePct":33.133597685967096,"qty":1,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2399000,0,0,0,0,0,0,0]},{"fl":"ADITYA HERMAWAN","target":6033654.074074075,"actual":0,"achievementPct":0,"dailyTarget":null,"estimatePct":0,"qty":0,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"fl":"ADI SUPRIYANTO","target":4826923.259259259,"actual":9198000,"achievementPct":190.55616810057856,"dailyTarget":null,"estimatePct":190.55616810057856,"qty":2,"sparkline":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4599000,0,0,4599000,0,0,0,0,0,0,0,0,0,0]}]},{"group":"Accy 3P","target":47760000,"actual":64252468,"achievementPct":134.53196817420437,"qty":239,"fls":[{"fl":"IMAS GTN","target":10613333.333333332,"actual":14488126,"achievementPct":136.50872487437186,"dailyTarget":null,"estimatePct":136.50872487437186,"qty":48,"sparkline":[1146000,1206000,1747000,0,0,0,298000,547000,249000,755000,0,999000,0,597000,1405000,0,1048000,0,149000,1233126,258000,349000,349000,199000,1456000,0,0,498000,0,0]},{"fl":"AZZAHRA PUTRI AZMIR","target":10613333.333333332,"actual":12566942,"achievementPct":118.40711683417086,"dailyTarget":null,"estimatePct":118.40711683417086,"qty":61,"sparkline":[0,0,45000,199000,342000,0,773400,1679542,0,324000,299000,299000,0,3682000,0,398000,0,348000,0,782000,1082000,0,199000,0,0,239000,1374000,343000,0,159000]},{"fl":"TEUKU MOHAMMAD VARGAS","target":10613333.333333332,"actual":13449000,"achievementPct":126.71796482412061,"dailyTarget":null,"estimatePct":126.71796482412061,"qty":52,"sparkline":[1744000,1217000,0,0,0,0,1021000,199000,648000,0,0,199000,797000,1045000,0,299000,109000,0,0,1146000,0,796000,1848000,0,0,438000,0,797000,349000,797000]},{"fl":"ADITYA HERMAWAN","target":8844444.444444446,"actual":16945400,"achievementPct":191.5937185929648,"dailyTarget":null,"estimatePct":191.5937185929648,"qty":50,"sparkline":[0,498000,0,0,508000,697000,1896000,1046000,3199000,0,1095000,0,0,847000,0,0,0,349000,449000,0,1295000,3184400,349000,0,0,0,418000,149000,966000,0]},{"fl":"ADI SUPRIYANTO","target":7075555.555555555,"actual":6803000,"achievementPct":96.1479271356784,"dailyTarget":null,"estimatePct":96.1479271356784,"qty":28,"sparkline":[0,0,0,0,798000,0,1277000,249000,0,0,0,0,0,447000,1902000,629000,0,0,0,109000,299000,447000,149000,0,0,0,0,149000,348000,0]}]},{"group":"VAS - Insurance","target":38714000,"actual":116287703,"achievementPct":300.37635739009147,"qty":136,"fls":[{"fl":"IMAS GTN","target":8603111.11111111,"actual":31106550,"achievementPct":361.5732680683991,"dailyTarget":null,"estimatePct":361.5732680683991,"qty":34,"sparkline":[2095550,1998000,1049000,0,0,0,599000,2197000,0,699000,0,0,0,2598000,2497000,0,2297000,0,0,2788000,2798000,2398000,1998000,0,1698000,1499000,0,1898000,0,0]},{"fl":"AZZAHRA PUTRI AZMIR","target":8603111.11111111,"actual":25466153,"achievementPct":296.01097406622927,"dailyTarget":null,"estimatePct":296.01097406622927,"qty":29,"sparkline":[0,0,0,0,0,999000,0,4083298,0,0,2009000,0,0,5395000,1998000,1998000,0,0,0,0,398000,0,399000,0,0,2193855,2996000,1998000,999000,0]},{"fl":"TEUKU MOHAMMAD VARGAS","target":8603111.11111111,"actual":28253000,"achievementPct":328.4044531693961,"dailyTarget":null,"estimatePct":328.4044531693961,"qty":33,"sparkline":[3231000,1398000,1299000,399000,0,0,1698000,599000,0,0,0,0,1299000,1998000,999000,999000,0,1299000,0,1898000,599000,699000,149000,0,0,4695000,0,1299000,2397000,1299000]},{"fl":"ADITYA HERMAWAN","target":7169259.25925926,"actual":21376000,"achievementPct":298.1619052539133,"dailyTarget":null,"estimatePct":298.1619052539133,"qty":25,"sparkline":[0,999000,0,0,1498000,0,999000,999000,0,0,599000,0,0,4595000,2496000,0,0,1499000,0,0,2797000,1998000,1299000,0,0,0,0,0,1598000,0]},{"fl":"ADI SUPRIYANTO","target":5735407.407407407,"actual":10086000,"achievementPct":175.85498785968903,"dailyTarget":null,"estimatePct":175.85498785968903,"qty":15,"sparkline":[0,0,0,0,0,0,0,1498000,149000,0,399000,0,1299000,0,2498000,0,0,399000,0,0,0,599000,799000,699000,0,0,0,748000,999000,0]}]},{"group":"VAS - Provider","target":20845999.999999996,"actual":72107575,"achievementPct":345.90604912213377,"qty":82,"fls":[{"fl":"IMAS GTN","target":4632444.444444443,"actual":23241001,"achievementPct":501.70058764271334,"dailyTarget":null,"estimatePct":501.70058764271334,"qty":23,"sparkline":[1870000,0,0,0,0,0,799500,1870000,0,0,0,0,0,5230000,0,660000,933481,0,0,5543020,4845000,0,500000,0,0,990000,0,0,0,0]},{"fl":"AZZAHRA PUTRI AZMIR","target":4632444.444444443,"actual":10358574,"achievementPct":223.60924397966042,"dailyTarget":null,"estimatePct":223.60924397966042,"qty":14,"sparkline":[1000000,0,0,0,0,0,0,610500,0,2173074,990000,0,0,935000,1615000,500000,0,275000,0,0,0,0,275000,0,0,0,775000,275000,935000,0]},{"fl":"TEUKU MOHAMMAD VARGAS","target":4632444.444444443,"actual":14292500,"achievementPct":308.53041350858683,"dailyTarget":null,"estimatePct":308.53041350858683,"qty":17,"sparkline":[0,1710000,0,0,0,2500000,2805000,0,990000,0,1710000,0,0,0,680000,0,1980000,0,0,680000,0,0,627000,0,0,0,610500,0,0,0]},{"fl":"ADITYA HERMAWAN","target":3860370.37037037,"actual":18215500,"achievementPct":471.85886980715736,"dailyTarget":null,"estimatePct":471.85886980715736,"qty":21,"sparkline":[0,0,0,832500,500000,1615000,1615000,935000,0,0,0,0,3052500,935000,5730000,0,0,0,0,0,0,1498500,0,0,0,627000,875000,0,0,0]},{"fl":"ADI SUPRIYANTO","target":3088296.2962962957,"actual":6000000,"achievementPct":194.2818766190157,"dailyTarget":null,"estimatePct":194.2818766190157,"qty":7,"sparkline":[0,0,0,0,0,0,680000,935000,627000,0,0,0,0,935000,0,0,0,0,0,0,0,500000,0,0,0,0,0,708000,1615000,0]}]}],"brandDaily":{"Apple":{"values":[114543000,90931550,15199000,449000,42998000,20499000,24499000,163807160,27499000,20648000,20199000,0,0,435683998,258787999,30448000,57045000,65347000,39297000,96130892,172840999,158642000,148492000,65846000,62498000,132053857,42198000,192519000,153075118,56498000],"qtys":[7,6,1,1,2,1,1,8,1,2,1,0,0,16,12,2,5,3,3,6,9,8,8,4,2,7,2,11,10,2]},"Samsung":{"values":[53402501,41794000,123489000,13547000,40539000,12198000,79239000,143432000,33547000,58742000,28346000,399000,50796000,90437000,66944000,22499000,11697000,6598000,15248000,33494900,48242000,26098000,2599000,21098000,50597000,25028356,5949000,36845000,80542000,10248000],"qtys":[10,6,11,3,11,2,11,18,3,8,4,1,4,13,6,1,3,2,2,6,9,2,2,3,3,2,2,5,10,3]},"Huawei":{"values":[0,9898000,0,0,5198000,0,0,1899000,0,0,4799000,0,0,0,0,0,20999000,6999000,0,0,12896000,0,0,0,0,11698000,0,11198000,13999000,0],"qtys":[0,2,0,0,3,0,0,1,0,0,1,0,0,0,0,0,1,1,0,0,4,0,0,0,0,3,0,2,2,0]},"Xiaomi":{"values":[0,0,0,5999000,3999000,0,0,449000,0,0,4299000,0,0,0,0,0,0,0,2899000,199000,0,0,5199000,0,0,0,4599000,9297000,5799000,0],"qtys":[0,0,0,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,1,1,0,0,1,0,0,0,1,3,1,0]},"Oppo":{"values":[3199000,0,3099000,0,0,0,0,8549000,2799000,0,17898000,0,0,0,22848000,0,2699000,0,0,8699000,8399000,0,0,0,0,0,0,0,0,0],"qtys":[1,0,1,0,0,0,0,1,1,0,2,0,0,0,2,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0]},"Vivo":{"values":[0,0,2299000,0,0,0,0,0,0,0,0,0,0,0,2999000,0,0,0,3599000,0,0,0,0,0,0,0,0,0,0,0],"qtys":[0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]},"Infinix":{"values":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4599000,0,0,4599000,0,0,2399000,0,0,0,0,0,0,0],"qtys":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,0,0,0,0,0,0,0]},"Accy 3P":{"values":[2890000,2921000,1792000,199000,1648000,697000,5265400,3720542,4096000,1079000,1394000,1497000,797000,6618000,3307000,1326000,1157000,697000,598000,3270126,2934000,4776400,2894000,199000,1456000,677000,1792000,1936000,1663000,956000],"qtys":[11,11,4,1,8,5,17,21,4,7,6,3,5,25,13,4,3,3,2,12,13,14,6,1,4,3,10,11,7,5]},"VAS - Insurance":{"values":[5326550,4395000,2348000,399000,1498000,999000,3296000,9376298,149000,699000,3007000,0,2598000,14586000,10488000,2997000,2297000,3197000,0,4686000,6592000,5694000,4644000,699000,1698000,8387855,2996000,5943000,5993000,1299000],"qtys":[8,5,3,1,2,1,4,11,1,1,4,0,2,14,13,3,3,3,0,5,8,6,6,1,2,9,4,7,8,1]},"VAS - Provider":{"values":[2870000,1710000,0,832500,500000,4115000,5899500,4350500,1617000,2173074,2700000,0,3052500,8035000,8025000,1160000,2913481,275000,0,6223020,4845000,1998500,1402000,0,0,1617000,2260500,983000,2550000,0],"qtys":[3,1,0,1,1,6,7,5,2,2,2,0,5,9,9,2,3,1,0,5,3,2,3,0,0,2,4,2,2,0]}},"brandAr":{"Apple":{"deviceQty":117,"accQty":108,"insQty":77,"provQty":15,"accPct":92.3076923076923,"insPct":65.8119658119658,"provPct":12.82051282051282,"perFl":{"IMAS GTN":{"deviceQty":34,"accQty":28,"insQty":20,"provQty":4,"accPct":82.35294117647058,"insPct":58.82352941176471,"provPct":11.76470588235294},"TEUKU MOHAMMAD VARGAS":{"deviceQty":21,"accQty":18,"insQty":15,"provQty":1,"accPct":85.71428571428571,"insPct":71.42857142857143,"provPct":4.761904761904762},"AZZAHRA PUTRI AZMIR":{"deviceQty":30,"accQty":37,"insQty":23,"provQty":6,"accPct":123.33333333333334,"insPct":76.66666666666667,"provPct":20},"ADITYA HERMAWAN":{"deviceQty":20,"accQty":17,"insQty":15,"provQty":3,"accPct":85,"insPct":75,"provPct":15},"ADI SUPRIYANTO":{"deviceQty":12,"accQty":8,"insQty":4,"provQty":1,"accPct":66.66666666666666,"insPct":33.33333333333333,"provPct":8.333333333333332}}},"Samsung":{"deviceQty":114,"accQty":100,"insQty":40,"provQty":11,"accPct":87.71929824561403,"insPct":35.08771929824561,"provPct":9.649122807017543,"perFl":{"IMAS GTN":{"deviceQty":15,"accQty":16,"insQty":9,"provQty":1,"accPct":106.66666666666667,"insPct":60,"provPct":6.666666666666667},"AZZAHRA PUTRI AZMIR":{"deviceQty":21,"accQty":18,"insQty":4,"provQty":2,"accPct":85.71428571428571,"insPct":19.047619047619047,"provPct":9.523809523809524},"TEUKU MOHAMMAD VARGAS":{"deviceQty":38,"accQty":34,"insQty":15,"provQty":5,"accPct":89.47368421052632,"insPct":39.473684210526315,"provPct":13.157894736842104},"ADITYA HERMAWAN":{"deviceQty":17,"accQty":19,"insQty":6,"provQty":2,"accPct":111.76470588235294,"insPct":35.294117647058826,"provPct":11.76470588235294},"ADI SUPRIYANTO":{"deviceQty":23,"accQty":13,"insQty":6,"provQty":1,"accPct":56.52173913043478,"insPct":26.08695652173913,"provPct":4.3478260869565215}}},"Huawei":{"deviceQty":18,"accQty":6,"insQty":6,"provQty":0,"accPct":33.33333333333333,"insPct":33.33333333333333,"provPct":0,"perFl":{"IMAS GTN":{"deviceQty":4,"accQty":0,"insQty":1,"provQty":0,"accPct":0,"insPct":25,"provPct":0},"TEUKU MOHAMMAD VARGAS":{"deviceQty":5,"accQty":1,"insQty":0,"provQty":0,"accPct":20,"insPct":0,"provPct":0},"ADITYA HERMAWAN":{"deviceQty":5,"accQty":1,"insQty":3,"provQty":0,"accPct":20,"insPct":60,"provPct":0},"AZZAHRA PUTRI AZMIR":{"deviceQty":2,"accQty":4,"insQty":1,"provQty":0,"accPct":200,"insPct":50,"provPct":0},"ADI SUPRIYANTO":{"deviceQty":2,"accQty":0,"insQty":1,"provQty":0,"accPct":0,"insPct":50,"provPct":0}}},"Xiaomi":{"deviceQty":12,"accQty":4,"insQty":4,"provQty":3,"accPct":33.33333333333333,"insPct":33.33333333333333,"provPct":25,"perFl":{"TEUKU MOHAMMAD VARGAS":{"deviceQty":2,"accQty":0,"insQty":2,"provQty":0,"accPct":0,"insPct":100,"provPct":0},"ADI SUPRIYANTO":{"deviceQty":3,"accQty":1,"insQty":1,"provQty":1,"accPct":33.33333333333333,"insPct":33.33333333333333,"provPct":33.33333333333333},"AZZAHRA PUTRI AZMIR":{"deviceQty":2,"accQty":1,"insQty":1,"provQty":1,"accPct":50,"insPct":50,"provPct":50},"ADITYA HERMAWAN":{"deviceQty":4,"accQty":2,"insQty":0,"provQty":1,"accPct":50,"insPct":0,"provPct":25},"IMAS GTN":{"deviceQty":1,"accQty":0,"insQty":0,"provQty":0,"accPct":0,"insPct":0,"provPct":0}}},"Oppo":{"deviceQty":11,"accQty":5,"insQty":8,"provQty":1,"accPct":45.45454545454545,"insPct":72.72727272727273,"provPct":9.090909090909092,"perFl":{"TEUKU MOHAMMAD VARGAS":{"deviceQty":3,"accQty":1,"insQty":1,"provQty":0,"accPct":33.33333333333333,"insPct":33.33333333333333,"provPct":0},"IMAS GTN":{"deviceQty":3,"accQty":0,"insQty":3,"provQty":0,"accPct":0,"insPct":100,"provPct":0},"ADI SUPRIYANTO":{"deviceQty":4,"accQty":1,"insQty":3,"provQty":1,"accPct":25,"insPct":75,"provPct":25},"ADITYA HERMAWAN":{"deviceQty":1,"accQty":3,"insQty":1,"provQty":0,"accPct":300,"insPct":100,"provPct":0}}},"Vivo":{"deviceQty":3,"accQty":0,"insQty":0,"provQty":0,"accPct":0,"insPct":0,"provPct":0,"perFl":{"IMAS GTN":{"deviceQty":2,"accQty":0,"insQty":0,"provQty":0,"accPct":0,"insPct":0,"provPct":0},"AZZAHRA PUTRI AZMIR":{"deviceQty":1,"accQty":0,"insQty":0,"provQty":0,"accPct":0,"insPct":0,"provPct":0}}},"Infinix":{"deviceQty":3,"accQty":1,"insQty":1,"provQty":0,"accPct":33.33333333333333,"insPct":33.33333333333333,"provPct":0,"perFl":{"ADI SUPRIYANTO":{"deviceQty":2,"accQty":0,"insQty":0,"provQty":0,"accPct":0,"insPct":0,"provPct":0},"TEUKU MOHAMMAD VARGAS":{"deviceQty":1,"accQty":1,"insQty":1,"provQty":0,"accPct":100,"insPct":100,"provPct":0}}},"Accy 3P":{"deviceQty":1,"accQty":0,"insQty":0,"provQty":0,"accPct":0,"insPct":0,"provPct":0,"perFl":{"IMAS GTN":{"deviceQty":1,"accQty":0,"insQty":0,"provQty":0,"accPct":0,"insPct":0,"provPct":0}}},"VAS - Insurance":{"deviceQty":0,"accQty":0,"insQty":0,"provQty":0,"accPct":null,"insPct":null,"provPct":null,"perFl":{}},"VAS - Provider":{"deviceQty":0,"accQty":0,"insQty":0,"provQty":0,"accPct":null,"insPct":null,"provPct":null,"perFl":{}}},"brandTopSku":{"Apple":[{"name":"APPLE iPhone 18 Pro Max 256 GB","value":957567999,"qty":32},{"name":"APPLE iPhone 18 Pro 256 GB","value":465982998,"qty":17},{"name":"iPhone 17 256 GB","value":260687000,"qty":13},{"name":"APPLE iPhone 18 Pro 512 GB","value":225359519,"qty":7},{"name":"APPLE iPhone 18 Pro Max 512 GB","value":174360160,"qty":5}],"Samsung":[{"name":"(PWP) SAMSUNG Galaxy Z Fold8 12GB+512GB","value":133345000,"qty":5},{"name":"SAMSUNG Galaxy S26 Ultra 12GB/512GB","value":96248936,"qty":4},{"name":"(PWP) SAMSUNG Galaxy Z Fold8 12GB+256GB","value":94846000,"qty":4},{"name":"(PWP) SAMSUNG Galaxy Z Fold8 Ultra 12GB+512GB","value":94697000,"qty":3},{"name":"SAMSUNG Galaxy S25 Ultra 12GB_256GB GB","value":70496000,"qty":4}],"Huawei":[{"name":"HUAWEI Mate X7 16 GB+512 GB","value":20999000,"qty":1},{"name":"HUAWEI Matepad Air 8GB+256GB Airy Blue Inbox Keyboard","value":13999000,"qty":1},{"name":"HUAWEI Nova 16s 12GB+256GB Breathing Crystal","value":9999000,"qty":1},{"name":"HUAWEI Watch Fit 5","value":9495000,"qty":5},{"name":"HUAWEI Matepad 12X 2026 12GB+256GB Greenery","value":9299000,"qty":1}],"Xiaomi":[{"name":"XIAOMI Redmi Note 17 Pro 5G 8GB+256GB","value":11798000,"qty":2},{"name":"XIAOMI Redmi 17 4 GB+128 GB","value":5798000,"qty":2},{"name":"XIAOMI Redmi Note 17 5G 8GB+256GB","value":5199000,"qty":1},{"name":"XIAOMI Redmi Note 17 5G 6GB+128GB","value":4599000,"qty":1},{"name":"XIAOMI Redmi Note 17 6GB+256GB","value":4299000,"qty":1}],"Oppo":[{"name":"OPPO Find X9s 12GB+256GB Abu Abu Malam","value":14999000,"qty":1},{"name":"OPPO RENO 16 5G 12GB+256GB Ultraviolet","value":12599000,"qty":1},{"name":"OPPO RENO 16F 5G 8GB+256GB Ultraviolet","value":8699000,"qty":1},{"name":"OPPO RENO 16F 5G 8GB+256GB Ungu Nebula","value":8549000,"qty":1},{"name":"OPPO RENO 16F 5G 8GB+256GB Putih Bimasakti","value":8399000,"qty":1}],"Vivo":[{"name":"VIVO Y31d 4GB+128GB","value":3599000,"qty":1},{"name":"VIVO Y05 4+128GB","value":2999000,"qty":1},{"name":"VIVO Y05E 4GB+64GB","value":2299000,"qty":1}],"Infinix":[{"name":"INFINIX XPad Edge 8GB+256GB Celestial Ink","value":9198000,"qty":2},{"name":"INFINIX Smart 20 4GB+128GB Sunlike","value":2399000,"qty":1}],"Accy 3P":[{"name":"REDIGO Protect Basic","value":8344000,"qty":56},{"name":"JBL CHARGE 5","value":3199000,"qty":1},{"name":"IBACKS Mark 3 + Stand Frame Crystal magnetic For Iphone 18 Promax (Compatible 17 promax) Clear","value":3010601,"qty":5},{"name":"HAKII LIGHT II","value":2798000,"qty":2},{"name":"FORTEGIE Ftg Nanometer Tempered For Iphone 18 Pro Max Clear","value":2010746,"qty":6}],"VAS - Insurance":[{"name":"Blibli Care+ Premium Upgrade 12 + 24 Month Tier 5","value":35073000,"qty":27},{"name":"Blibli Care+ Premium Upgrade 12 + 24 Month Tier 6","value":10487225,"qty":7},{"name":"Blibli Care+ Premium Upgrade 6 + 18 Month Tier 3","value":8386000,"qty":14},{"name":"(PWP) Blibli Care+ Extended Waranty + Battery Health Tier 5","value":7689000,"qty":11},{"name":"(PWP) [Apple] Blibli Care+ Premium Upgrade 12 + 24 Month Tier 5","value":6495000,"qty":5}],"VAS - Provider":[{"name":"XL PRIO Bundling Ultra 5G+ 24M","value":27466094,"qty":17},{"name":"XL PRIO Bundling Ultra 5G+ 12M","value":18973481,"qty":20},{"name":"XL PRIO Bundling 100K 6M","value":9500000,"qty":19},{"name":"XL PRIO Bundling Ultra 5G+ 6M","value":6814500,"qty":11},{"name":"XL PRIO Bundling 60K 12M","value":2040000,"qty":3}]},"allTab":{"group":"Semua","target":4000000001,"actual":4435961076,"achievementPct":110.89902687227524,"qty":813,"fls":[{"fl":"IMAS GTN","target":888888889.111111,"actual":1082672637,"achievementPct":121.80067163204984,"dailyTarget":null,"estimatePct":121.80067163204984,"qty":181,"sparkline":[90763051,62487550,23393000,0,0,0,14994500,135955000,249000,21100000,0,999000,0,101820000,81845000,660000,66424481,0,3048000,61946938,67398999,38195000,60345000,1047000,73250000,37488000,0,69492000,40272118,29499000]},{"fl":"AZZAHRA PUTRI AZMIR","target":888888889.111111,"actual":919643686,"achievementPct":103.45991464913502,"dailyTarget":null,"estimatePct":103.45991464913502,"qty":179,"sparkline":[18499000,20648000,794000,13746000,44280000,21498000,1072400,91229500,0,23145074,32196000,698000,0,162756000,53811000,33344000,0,12570000,45446000,23280000,31225000,14999000,29970000,64998000,0,30791712,47343000,54263000,46882000,159000]},{"fl":"TEUKU MOHAMMAD VARGAS","target":888888889.111111,"actual":1042818500,"achievementPct":117.31708122067074,"dailyTarget":null,"estimatePct":117.31708122067073,"qty":194,"sparkline":[72969000,38870000,36346000,6398000,0,2500000,63818000,48643000,60685000,0,24257000,199000,28244000,109636000,67075000,23797000,19586000,28798000,3999000,67168000,19995000,17344000,16321000,2599000,0,83828000,6559500,83341000,80748000,29095000]},{"fl":"ADITYA HERMAWAN","target":740740740.925926,"actual":740661254,"achievementPct":99.98926926500268,"dailyTarget":null,"estimatePct":99.98926926500268,"qty":155,"sparkline":[0,29644000,0,1281500,19804000,14510000,25358000,25877000,5198000,0,20491000,0,3052500,133069999,98420999,0,0,34347000,9148000,199000,91437000,52428900,40346000,0,0,27354356,5892000,23395000,69159000,10248000]},{"fl":"ADI SUPRIYANTO","target":592592592.7407407,"actual":650164999,"achievementPct":109.71534355382117,"dailyTarget":null,"estimatePct":109.71534355382117,"qty":104,"sparkline":[0,0,87693000,0,32296000,0,12956000,33879000,3575000,39096000,5698000,0,25947000,48077999,72247000,629000,17396000,7398000,0,4708000,46693000,74242000,20647000,19198000,42999000,0,0,28230000,26560000,0]}],"ar":{"deviceQty":279,"accQty":316,"accPct":113.26164874551972,"insQty":136,"insPct":48.74551971326165,"provQty":82,"provPct":29.39068100358423,"perFl":{"IMAS GTN":{"deviceQty":60,"accQty":64,"insQty":34,"provQty":23,"accPct":106.66666666666667,"insPct":56.666666666666664,"provPct":38.333333333333336},"AZZAHRA PUTRI AZMIR":{"deviceQty":56,"accQty":80,"insQty":29,"provQty":14,"accPct":142.85714285714286,"insPct":51.78571428571429,"provPct":25},"TEUKU MOHAMMAD VARGAS":{"deviceQty":70,"accQty":74,"insQty":33,"provQty":17,"accPct":105.71428571428572,"insPct":47.14285714285714,"provPct":24.285714285714285},"ADITYA HERMAWAN":{"deviceQty":47,"accQty":62,"insQty":25,"provQty":21,"accPct":131.91489361702128,"insPct":53.191489361702125,"provPct":44.680851063829785},"ADI SUPRIYANTO":{"deviceQty":46,"accQty":36,"insQty":15,"provQty":7,"accPct":78.26086956521739,"insPct":32.608695652173914,"provPct":15.217391304347828}}},"topSku":[{"name":"APPLE iPhone 18 Pro Max 256 GB","value":957567999,"qty":32},{"name":"APPLE iPhone 18 Pro 256 GB","value":465982998,"qty":17},{"name":"iPhone 17 256 GB","value":260687000,"qty":13},{"name":"APPLE iPhone 18 Pro 512 GB","value":225359519,"qty":7},{"name":"APPLE iPhone 18 Pro Max 512 GB","value":174360160,"qty":5}]}};
+function sampleData(){ return SAMPLE_DATA; }
+if (typeof window !== "undefined") window.__DASHBOARD_DATA__ = SAMPLE_DATA;
 
 function cssVar(name, fallback){
   var v = "";
@@ -801,11 +819,11 @@ function fmtInt(n){
 }
 function fmtPct(n){
   if (n === null || n === undefined || isNaN(n)) return "-";
-  return n.toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:1}) + "%";
+  return Math.round(n).toLocaleString("id-ID") + "%";
 }
 function fmtPct2(n){
   if (n === null || n === undefined || isNaN(n)) return "-";
-  return n.toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2}) + "%";
+  return Math.round(n).toLocaleString("id-ID") + "%";
 }
 function esc(s){
   return String(s==null?"":s)
@@ -897,12 +915,12 @@ function renderHeader(data){
     periodEl.hidden = !p;
   }
   var fileName = (data.meta && data.meta.sourceFile) || "Excel";
-  setStatus("Terakhir diupload: " + fileName, false, true);
+  setStatus("Last uploaded: " + fileName, false, true);
   var warn = document.getElementById("warnBanner");
   if (warn){
     if (data.meta && data.meta.hariKerjaWarning){
       warn.hidden = false;
-      warn.textContent = "Hari kerja per FL tidak terbaca dari Sheet2, target dibagi rata.";
+      warn.textContent = "Working days per Salesman not readable from Sheet2, target split evenly.";
     } else {
       warn.hidden = true;
       warn.textContent = "";
@@ -920,7 +938,7 @@ function renderAchievement(data){
   var exceeded = gap >= 0;
   host.appendChild(el(
     '<div class="ach-hero">'+
-      '<span class="ach-big '+(exceeded?"over":"under")+'" data-count="'+s.achievementPct+'" data-kind="pct">0,0%</span>'+
+      '<span class="ach-big '+(exceeded?"over":"under")+'" data-count="'+s.achievementPct+'" data-kind="pct">0%</span>'+
     '</div>'
   ));
   function kv(k,v,cls){
@@ -1043,14 +1061,14 @@ function renderDonut(data){
   if (typeof echarts === "undefined"){
     if (totalBar) totalBar.hidden = true;
     chartEl.innerHTML = "";
-    chartEl.appendChild(el('<div class="err">Grafik tidak bisa ditampilkan: pustaka ECharts tidak termuat.</div>'));
+    chartEl.appendChild(el('<div class="err">Chart cannot be displayed: ECharts library not loaded.</div>'));
     return;
   }
   if (donutChart){ donutChart.dispose(); donutChart = null; }
   if (!brands.length){
     if (totalBar) totalBar.hidden = true;
     chartEl.innerHTML = "";
-    chartEl.appendChild(el('<div class="empty">Data DEVICE tidak tersedia.</div>'));
+    chartEl.appendChild(el('<div class="empty">DEVICE data not available.</div>'));
     return;
   }
   var c = themeColors();
@@ -1155,7 +1173,7 @@ function renderBrandTabs(data){
   host.innerHTML = "";
   var tabs = orderedTabs(data);
   if (!tabs.length){
-    host.appendChild(el('<div class="empty">'+(isCat?"Data kategori tidak tersedia.":"Data brand tidak tersedia.")+'</div>'));
+    host.appendChild(el('<div class="empty">'+(isCat?"Category data not available.":"Brand data not available.")+'</div>'));
     return;
   }
   if (activeBrandIndex < 0 || activeBrandIndex >= tabs.length) activeBrandIndex = 0;
@@ -1168,7 +1186,9 @@ function renderBrandTabs(data){
     b.setAttribute("role","tab");
     b.setAttribute("aria-selected", i===activeBrandIndex ? "true" : "false");
     b.setAttribute("tabindex", i===activeBrandIndex ? "0" : "-1");
-    b.innerHTML = '<span class="tab-name">'+esc(t.group)+'</span><span class="t-ach">'+fmtPct(t.achievementPct)+'</span>';
+    var ach = t.achievementPct;
+    var bandCls = (ach===null||ach===undefined||isNaN(ach)) ? "b-na" : (ach>=100 ? "b-ok" : (ach>=80 ? "b-warn" : "b-bad"));
+    b.innerHTML = '<span class="tab-name">'+esc(t.group)+'</span><span class="t-ach '+bandCls+'">'+fmtPct(ach)+'</span>';
     b.addEventListener("click", function(){ selectBrand(i, data); });
     b.addEventListener("keydown", function(e){
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -1194,7 +1214,7 @@ function renderBrandTabs(data){
   var color = groupColor(tab.group);
 
   var table = '<table class="grid-tbl"><thead><tr>'+
-    '<th>FL</th><th>Target</th><th>Actual</th><th>Ach %</th><th>Daily Target</th><th>Estimasi %</th><th>Trend</th>'+
+    '<th>Salesman</th><th>Target</th><th>Actual</th><th>Ach %</th><th>Daily Target</th><th>Estimasi %</th><th>Trend</th>'+
     '</tr></thead><tbody>';
   rows.forEach(function(f){
     var off = f.actual<=0 ? ' class="row-off"' : "";
@@ -1230,7 +1250,7 @@ function renderBrandExtras(data){
   var achNull = (tab.achievementPct===null || tab.achievementPct===undefined);
   var ach = tab.achievementPct || 0;
   var contrib = storeActual > 0 ? (tab.actual / storeActual) * 100 : 0;
-  var gaugeBig = achNull ? '<b>-</b>' : '<b data-count="'+ach+'" data-kind="pct">0,0%</b>';
+  var gaugeBig = achNull ? '<b>-</b>' : '<b data-count="'+ach+'" data-kind="pct">0%</b>';
   var targetBig = (tab.target===null || tab.target===undefined)
     ? '<b>-</b>'
     : '<b data-count="'+tab.target+'" data-kind="rp">Rp 0</b>';
@@ -1243,7 +1263,7 @@ function renderBrandExtras(data){
     '<div class="strip">'+
       '<div class="s">Target '+esc(tabLabel)+targetBig+'</div>'+
       '<div class="s">Actual '+esc(tabLabel)+'<b data-count="'+tab.actual+'" data-kind="rp">Rp 0</b></div>'+
-      '<div class="s">Kontribusi ke store<b data-count="'+contrib+'" data-kind="pct">0,0%</b></div>'+
+      '<div class="s">Kontribusi ke store<b data-count="'+contrib+'" data-kind="pct">0%</b></div>'+
     '</div>';
 
   var fill = host.querySelector(".gfill");
@@ -1266,7 +1286,7 @@ function renderTopSku(data){
   var sku = getTopSku(data, group);
   if (!sku.length){
     var catMode = !!(data.meta && data.meta.mode === "category");
-    host.appendChild(el('<div class="empty">'+(catMode?"Belum ada SKU untuk kategori ini.":"Belum ada SKU untuk brand ini.")+'</div>'));
+    host.appendChild(el('<div class="empty">'+(catMode?"No SKU for this category yet.":"No SKU for this brand yet.")+'</div>'));
     return;
   }
   var html = '<div class="sku">';
@@ -1314,7 +1334,7 @@ function renderRunrate(data){
 
   if (typeof echarts === "undefined"){
     chartEl.innerHTML = "";
-    chartEl.appendChild(el('<div class="err">Grafik tidak bisa ditampilkan: pustaka ECharts tidak termuat.</div>'));
+    chartEl.appendChild(el('<div class="err">Chart cannot be displayed: ECharts library not loaded.</div>'));
     return;
   }
   var c = themeColors();
@@ -1453,7 +1473,7 @@ function renderAr(data){
     ? data.allTab.ar
     : (group && data.brandAr ? data.brandAr[group] : null);
   if (!ar || !(ar.deviceQty > 0)){
-    host.appendChild(el('<div class="empty">AR tidak berlaku untuk grup non-device</div>'));
+    host.appendChild(el('<div class="empty">AR is not applicable to non-device groups.</div>'));
     return;
   }
 
@@ -1461,7 +1481,7 @@ function renderAr(data){
     var has = !(pct===null||pct===undefined||isNaN(pct));
     var v = has ? fmtPct(pct) : "-";
     var attr = has ? ' data-count="'+pct+'" data-kind="pct"' : "";
-    var shown = has ? "0,0%" : v;
+    var shown = has ? "0%" : v;
     var tone = arTone(kind, pct);
     var dot = tone ? '<span class="tl-dot tl-'+tone+'"></span>' : '';
     var cls = tone ? 'tl-'+tone : '';
@@ -1486,7 +1506,7 @@ function renderAr(data){
     return '<td><span class="tl-dot tl-'+tone+'"></span><span class="tl-'+tone+'">'+fmtPct(pct)+'</span></td>';
   }
   var tbl = '<div class="ar-tbl-wrap"><table class="ar-fl-tbl"><thead><tr>'+
-    '<th>FL</th><th>DEVICE</th><th>ACC</th><th>INS</th><th>PROV</th></tr></thead><tbody>';
+    '<th>Salesman</th><th>DEVICE</th><th>ACC</th><th>INS</th><th>PROV</th></tr></thead><tbody>';
   names.forEach(function(n){
     var p = perFl[n];
     tbl += '<tr><td title="'+esc(n)+'">'+esc(n)+'</td>'+
@@ -1712,9 +1732,9 @@ function updateThemeButton(){
   var txt = document.getElementById("themeText");
   if (!btn) return;
   var goLight = currentTheme() === "dark";
-  if (txt) txt.textContent = goLight ? "Terang" : "Gelap";
+  if (txt) txt.textContent = goLight ? "Light" : "Dark";
   if (ico) ico.innerHTML = goLight ? SUN_SVG : MOON_SVG;
-  btn.setAttribute("aria-label", goLight ? "Ganti ke tema terang" : "Ganti ke tema gelap");
+  btn.setAttribute("aria-label", goLight ? "Switch to light theme" : "Switch to dark theme");
 }
 function wireTheme(){
   var btn = document.getElementById("themeToggle");
@@ -1784,6 +1804,24 @@ function mapGroup(brand, category){
   if (b==="BLIBLI") return "VAS - Insurance";
   if (b==="XL"||b==="INDOSAT"||b==="TELKOMSEL") return "VAS - Provider";
   return "Accy 3P";
+}
+function normSheetBrand(v){
+  return String(v==null?"":v).replace(/\s+/g," ").replace(/\s*-\s*/g,"-").trim();
+}
+function mapSheet3Brand(v){
+  var b = normSheetBrand(v).toUpperCase();
+  if (!b) return null;
+  if (b==="APPLE") return "Apple";
+  if (b==="SAMSUNG") return "Samsung";
+  if (b==="HUAWEI") return "Huawei";
+  if (b==="XIAOMI") return "Xiaomi";
+  if (b==="OPPO") return "Oppo";
+  if (b==="VIVO") return "Vivo";
+  if (b==="INFINIX") return "Infinix";
+  if (b==="ACCY 3P") return "Accy 3P";
+  if (b==="VAS-INSURANCE" || b==="BLIBLI") return "VAS - Insurance";
+  if (b==="VAS-PROVIDER" || b==="XL" || b==="INDOSAT" || b==="TELKOMSEL") return "VAS - Provider";
+  return null;
 }
 function titleBrand(b){
   var s = String(b==null?"":b).trim();
@@ -1984,7 +2022,7 @@ function parseWorkbook(wb){
   var sheetLob = wb.SheetNames.length > 2 ? wb.Sheets[wb.SheetNames[2]] : null;
 
   var salesRows = XLSX.utils.sheet_to_json(sheetSales, {header:1, raw:true, defval:null});
-  if (!salesRows.length) throw new Error("Sheet sales kosong.");
+  if (!salesRows.length) throw new Error("Sales sheet is empty.");
   var headers = salesRows[0] || [];
   var iBrand = findCol(headers,["brand"]);
   var iCat = findCol(headers,["category"]);
@@ -1995,7 +2033,7 @@ function parseWorkbook(wb){
   var iOrder = findCol(headers,["no pesanan","no. pesanan","pesanan","order","invoice"]);
   var iName = findCol(headers,["full product name","product name","nama produk","product","sku"]);
   if (iNet<0||iQty<0||iBrand<0||iSales<0||iDate<0){
-    throw new Error("Kolom wajib tidak ditemukan (Net/Quantity/Brand/Salesman/Created on).");
+    throw new Error("Required columns not found (Net/Quantity/Brand/Salesman/Created on).");
   }
 
   var storeNameVal = findStoreName(salesRows, headers) || "";
@@ -2206,7 +2244,7 @@ function parseWorkbook(wb){
           storeTarget += cv;
           var cg = null;
           if (cBrand2 >= 0){
-            var b2 = String(cr[cBrand2]==null?"":cr[cBrand2]).trim().toUpperCase();
+            var b2 = normSheetBrand(cr[cBrand2]).toUpperCase();
             if (b2.indexOf("ACCY 1P")>=0) cg = "Accy 1P";
             else if (b2.indexOf("ACCY 3P")>=0) cg = "Accy 3P";
             else if (b2.indexOf("INSURANCE")>=0) cg = "VAS-Insurance";
@@ -2225,6 +2263,7 @@ function parseWorkbook(wb){
     var lRows = XLSX.utils.sheet_to_json(sheetLob, {header:1, raw:true, defval:null});
     var lh = (lRows && lRows[0]) || [];
     var lBrand = findCol(lh,["brand"]);
+    var lBrand2 = findCol(lh,["brand2","brand 2"]);
     var lTgt = findCol(lh,["target"]);
     if (lBrand>=0 && lTgt>=0){
       for (var li=1; li<lRows.length; li++){
@@ -2232,7 +2271,9 @@ function parseWorkbook(wb){
         var lb = String(lr[lBrand]==null?"":lr[lBrand]).trim();
         if (!lb) continue;
         var tv = toNum(lr[lTgt]);
-        var lg = mapGroup(lb, "");
+        var lg = mapSheet3Brand(lb);
+        if (lg === null && lBrand2 >= 0) lg = mapSheet3Brand(lr[lBrand2]);
+        if (lg === null) lg = "Accy 3P";
         brandTargets[lg] = (brandTargets[lg]||0) + tv;
         storeTarget += tv;
       }
@@ -2523,8 +2564,15 @@ function showEmptyState(){
   if (name) name.textContent = "Dashboard Store";
   var period = document.getElementById("periodLabel");
   if (period){ period.textContent = ""; period.hidden = true; }
-  setStatus("Belum ada data", false, false);
+  setStatus("No data yet", false, false);
   updateThemeButton();
+}
+function loadSample(){
+  var d = sampleData();
+  if (!d) return null;
+  renderAll(d);
+  setStatus("Sample data (Blibli Aeon, Nov 2026)", false, false);
+  return d;
 }
 function showLoading(fileName){
   var ov = document.getElementById("loadingOverlay");
@@ -2566,19 +2614,19 @@ function showUploadError(msg){
 function safeUploadError(err){
   var m = err && err.message ? String(err.message) : "";
   var known = [
-    "File harus punya minimal 2 sheet (sales + target).",
-    "Sheet sales kosong.",
-    "Kolom wajib tidak ditemukan (Net/Quantity/Brand/Salesman/Created on)."
+    "File must have at least 2 sheets (sales + target).",
+    "Sales sheet is empty.",
+    "Required columns not found (Net/Quantity/Brand/Salesman/Created on)."
   ];
   for (var i=0; i<known.length; i++){
-    if (m === known[i]) return "Gagal memproses file: " + m;
+    if (m === known[i]) return "Failed to process file: " + m;
   }
-  return "Gagal memproses file: format Excel tidak valid atau tidak dapat dibaca.";
+  return "Failed to process file: invalid or unreadable Excel format.";
 }
 function exportPng(){
   if (!CURRENT) return false;
   if (typeof html2canvas === "undefined"){
-    setStatus("Gagal export PNG: pustaka html2canvas tidak termuat. Muat ulang halaman.", true, false);
+    setStatus("PNG export failed: html2canvas library not loaded. Reload the page.", true, false);
     return false;
   }
   var target = document.querySelector(".app");
@@ -2588,7 +2636,7 @@ function exportPng(){
   var lbl = btn ? btn.querySelector("span") : null;
   var prevTxt = lbl ? lbl.textContent : "Export PNG";
   if (btn) btn.disabled = true;
-  if (lbl) lbl.textContent = "Menyimpan…";
+  if (lbl) lbl.textContent = "Saving…";
 
   var storeSlug = String((CURRENT.meta && CURRENT.meta.store) || "dashboard")
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "dashboard";
@@ -2627,7 +2675,7 @@ function exportPng(){
       a.click();
       document.body.removeChild(a);
     }).catch(function(){
-      setStatus("Gagal export PNG. Silakan coba lagi.", true, false);
+      setStatus("PNG export failed. Please try again.", true, false);
     }).then(function(){
       if (btn) btn.disabled = !CURRENT;
       if (lbl) lbl.textContent = prevTxt;
@@ -2645,6 +2693,8 @@ function wireEmptyState(){
   if (upBtn) upBtn.addEventListener("click", openPicker);
   var up = document.getElementById("emptyUpload");
   if (up) up.addEventListener("click", openPicker);
+  var sample = document.getElementById("emptySample");
+  if (sample) sample.addEventListener("click", loadSample);
   var reset = document.getElementById("resetBtn");
   if (reset) reset.addEventListener("click", showEmptyState);
   var exp = document.getElementById("exportPngBtn");
@@ -2658,18 +2708,18 @@ function wireUpload(){
     var file = e.target.files && e.target.files[0];
     if (!file) return;
     if (typeof XLSX === "undefined"){
-      showUploadError("Gagal unggah: pustaka pembaca Excel (SheetJS) tidak termuat. Muat ulang halaman.");
+      showUploadError("Upload failed: Excel reader library (SheetJS) not loaded. Reload the page.");
       input.value = "";
       return;
     }
     var warn = document.getElementById("warnBanner");
     if (warn){ warn.hidden = true; warn.textContent = ""; }
     showLoading(file.name);
-    setStatus("Memproses file...", false, false);
+    setStatus("Processing file...", false, false);
     var reader = new FileReader();
     reader.onerror = function(){
       hideLoading();
-      showUploadError("Gagal membaca file. Coba file Excel lain.");
+      showUploadError("Failed to read file. Try another Excel file.");
       input.value = "";
     };
     reader.onload = function(ev){
@@ -2678,7 +2728,7 @@ function wireUpload(){
           try {
             var wb = XLSX.read(ev.target.result, {type:"array"});
             if (!wb.SheetNames || wb.SheetNames.length < 2){
-              throw new Error("File harus punya minimal 2 sheet (sales + target).");
+              throw new Error("File must have at least 2 sheets (sales + target).");
             }
             var parsed = parseWorkbook(wb);
             parsed.meta.sourceFile = file.name;
@@ -2705,7 +2755,7 @@ function boot(){
   showEmptyState();
   var missing = apiCheck();
   if (missing.length){
-    setStatus("Peringatan: pustaka "+missing.join(", ")+" tidak termuat. Grafik/unggah/export mungkin tidak jalan.", true, false);
+    setStatus("Warning: library "+missing.join(", ")+" not loaded. Charts/upload/export may not work.", true, false);
   }
 }
 
