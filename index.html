@@ -2363,6 +2363,9 @@ function parseWorkbook(wb){
     }
   }
   if (!storeTarget){ storeTarget = findTargetStore(tRows); }
+  /* Pak Andri 13 Des 2026: semua target dikali 111% */
+  storeTarget = storeTarget * 1.11;
+  if (brandTargets){ Object.keys(brandTargets).forEach(function(k){ brandTargets[k] = brandTargets[k] * 1.11; }); }
 
   var wnames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   var dayKeys = [];
