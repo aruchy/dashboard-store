@@ -695,7 +695,7 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
   <div class="zoom-backdrop" data-cancel></div>
   <div class="confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="resetConfirmTitle" aria-describedby="resetConfirmDesc" tabindex="-1">
     <h2 class="confirm-title" id="resetConfirmTitle">Reset dashboard?</h2>
-    <p class="confirm-desc" id="resetConfirmDesc">This clears the current data and returns to the empty state.</p>
+    <p class="confirm-desc" id="resetConfirmDesc">This clears the current data, including the copy saved on this device, and returns to the empty state.</p>
     <div class="confirm-actions">
       <button type="button" class="btn" id="resetCancel">Cancel</button>
       <button type="button" class="btn btn-primary" id="resetConfirmBtn">Reset</button>
@@ -945,7 +945,8 @@ function renderHeader(data){
     periodEl.hidden = !p;
   }
   var fileName = (data.meta && data.meta.sourceFile) || "Excel";
-  setStatus("Last uploaded: " + fileName, false, true);
+  var savedLabel = formatSavedAt(data.meta && data.meta.savedAt);
+  setStatus("Last uploaded: " + fileName + (savedLabel ? " \u00b7 " + savedLabel : ""), false, true);
   var warn = document.getElementById("warnBanner");
   if (warn){
     if (data.meta && data.meta.hariKerjaWarning){
@@ -2814,7 +2815,10 @@ function closeResetConfirm(){
 }
 function confirmReset(){
   closeResetConfirm();
-  showEmptyState();
+  clearLocalData().then(showEmptyState, function(){
+    showEmptyState();
+    setStatus("Reset, but the saved copy on this device could not be deleted. Reloading may restore it.", true, false);
+  });
 }
 function wireResetConfirm(){
   var ov = document.getElementById("resetConfirm");
@@ -2828,6 +2832,118 @@ function wireResetConfirm(){
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape" && resetConfirmOpen) closeResetConfirm();
   });
+}
+
+/* ---- Local persistence (IndexedDB) ----
+   Uploaded data is saved on this device only. A new upload replaces
+   the saved copy only after it parses successfully, so a bad file
+   never destroys the previous data. Reset deletes the saved copy. */
+var LOCAL_DB_NAME = "dashboard-store";
+var LOCAL_DB_STORE = "kv";
+var LOCAL_DB_KEY = "lastData";
+var LOCAL_SCHEMA = 1;
+
+function formatSavedAt(iso){
+  if (!iso) return "";
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  try {
+    return d.toLocaleString("en-GB", { day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:false });
+  } catch(e){ return ""; }
+}
+function localDbOpen(){
+  return new Promise(function(resolve, reject){
+    if (typeof indexedDB === "undefined"){ reject(new Error("IndexedDB unavailable")); return; }
+    var req = indexedDB.open(LOCAL_DB_NAME, 1);
+    req.onupgradeneeded = function(){
+      var db = req.result;
+      if (!db.objectStoreNames.contains(LOCAL_DB_STORE)) db.createObjectStore(LOCAL_DB_STORE);
+    };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error || new Error("IndexedDB open failed")); };
+    req.onblocked = function(){ reject(new Error("IndexedDB blocked")); };
+  });
+}
+function localDbTx(mode, run){
+  return localDbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(LOCAL_DB_STORE, mode);
+      var req = run(tx.objectStore(LOCAL_DB_STORE));
+      tx.oncomplete = function(){ db.close(); resolve(req ? req.result : undefined); };
+      tx.onerror = function(){ db.close(); reject(tx.error || new Error("IndexedDB transaction failed")); };
+      tx.onabort = function(){ db.close(); reject(tx.error || new Error("IndexedDB transaction aborted")); };
+    });
+  });
+}
+function saveLocalData(data){
+  return localDbTx("readwrite", function(store){
+    return store.put({ v: LOCAL_SCHEMA, savedAt: data.meta.savedAt, data: data }, LOCAL_DB_KEY);
+  });
+}
+function loadLocalData(){
+  return localDbTx("readonly", function(store){ return store.get(LOCAL_DB_KEY); });
+}
+function clearLocalData(){
+  return localDbTx("readwrite", function(store){ return store.delete(LOCAL_DB_KEY); });
+}
+/* Structural check against the exact object parseWorkbook() produces, so a
+   record that was not written by this parser is discarded instead of
+   half-rendering the dashboard. A record that passes still goes through a
+   guarded render below as a second safety net. */
+var SAVED_SHAPE = { meta:"object", groupOrder:"array", store:"object", brandTargets:"object",
+  brands:"array", fls:"array", daily:"array", arOverall:"object", deviceBrands:"array",
+  brandTabs:"array", brandDaily:"object", brandAr:"object", brandTopSku:"object", allTab:"object" };
+function isObj(v){ return !!v && typeof v === "object" && !Array.isArray(v); }
+function isNum(v){ return typeof v === "number" && isFinite(v); }
+function isValidSavedData(data){
+  if (!isObj(data)) return false;
+  for (var k in SAVED_SHAPE){
+    if (!Object.prototype.hasOwnProperty.call(SAVED_SHAPE, k)) continue;
+    if (SAVED_SHAPE[k] === "array" ? !Array.isArray(data[k]) : !isObj(data[k])) return false;
+  }
+  var meta = data.meta;
+  if (typeof meta.store !== "string" || !meta.store) return false;
+  if (typeof meta.mode !== "string") return false;
+  if (typeof meta.start !== "string" || typeof meta.end !== "string") return false;
+  if (!isNum(data.store.target) || !isNum(data.store.actual)) return false;
+  if (!data.brands.length) return false;
+  for (var i = 0; i < data.brands.length; i++){
+    var b = data.brands[i];
+    if (!isObj(b) || typeof b.group !== "string" || !isNum(b.target) || !isNum(b.actual)) return false;
+  }
+  if (!data.fls.length) return false;
+  for (var j = 0; j < data.fls.length; j++){
+    var f = data.fls[j];
+    if (!isObj(f) || typeof f.name !== "string" || !isNum(f.target) || !isNum(f.actual)) return false;
+  }
+  return true;
+}
+function discardSavedData(){
+  clearLocalData().catch(function(){});
+  showEmptyState();
+  setStatus("Saved data on this device was unreadable and has been cleared. Upload the Excel file again.", false, false);
+}
+function restoreLocalData(){
+  loadLocalData().then(function(record){
+    if (!record) return;
+    if (record.v !== LOCAL_SCHEMA || !isValidSavedData(record.data)){
+      discardSavedData();
+      return;
+    }
+    loadLib("echarts").then(function(){
+      if (CURRENT) return; /* user already uploaded newer data */
+      try {
+        renderAll(record.data);
+      } catch (err){
+        discardSavedData();
+      }
+    }, function(){
+      setStatus("Saved data found, but the chart library failed to load. Reload to try again.", true, false);
+    }).catch(function(){
+      /* render rejection cannot reach here: renderAll is synchronous and
+         already guarded above. Keep the page on the empty state. */
+    });
+  }).catch(function(){ /* no saved data / storage unavailable: stay on empty state */ });
 }
 
 function wireUpload(){
@@ -2868,9 +2984,12 @@ function wireUpload(){
             }
             var parsed = parseWorkbook(wb);
             parsed.meta.sourceFile = file.name;
-            loadLib("echarts").then(function(){
+            parsed.meta.savedAt = new Date().toISOString();
+            var savePromise = saveLocalData(parsed).then(function(){ return true; }, function(){ return false; });
+            loadLib("echarts").then(function(){ return savePromise; }).then(function(saved){
               renderAll(parsed);
               hideLoading();
+              if (!saved) setStatus("Data shown, but it could not be saved on this device.", true, false);
             }).catch(function(){
               hideLoading();
               showUploadError("Failed to load chart library. Check connection and try again.");
@@ -2907,6 +3026,7 @@ function boot(){
   document.addEventListener("pointerdown", warmLibs, { once: true });
   document.addEventListener("keydown", warmLibs, { once: true });
   showEmptyState();
+  restoreLocalData();
   var missing = apiCheck();
   if (missing.length){
     setStatus("Warning: library "+missing.join(", ")+" not loaded. Charts/upload/export may not work.", true, false);
