@@ -501,7 +501,7 @@ table.grid-tbl td.sparkcell{padding:var(--sp-1) var(--sp-2);width:96px}
 .zoom-content .dl-row .pc,.zoom-content .dl-row .vl,.zoom-content .dl-row .qt{font-size:var(--fs-table)}
 .zoom-content .strip .s{padding:var(--sp-3) var(--sp-4)}
 .zoom-content .strip .s b{font-size:16px}
-.zoom-content .srow{font-size:var(--fs-body);padding:var(--sp-3) var(--sp-3)}
+.zoom-content .srow{font-size:var(--fs-body);padding:var(--sp-2) var(--sp-3)}
 
 /* ===== Upload loading overlay ===== */
 .loading-overlay{
@@ -1347,11 +1347,13 @@ function renderTopSku(data){
   if (!host) return;
   var tab = activeTab(data);
   var group = tab ? tab.group : "";
+  var zoomed = !!(host.closest && host.closest(".zoom-content"));
+  var limit = zoomed ? 10 : 5;
   var titleEl = document.getElementById("topSkuTitle");
-  if (titleEl) titleEl.textContent = group ? ("Top 5 SKU: "+groupLabel(group)) : "Top 5 SKU";
+  if (titleEl) titleEl.textContent = group ? ("Top "+limit+" SKU: "+groupLabel(group)) : ("Top "+limit+" SKU");
   host.innerHTML = "";
   if (!tab) return;
-  var sku = getTopSku(data, group);
+  var sku = getTopSku(data, group).slice(0, limit);
   if (!sku.length){
     var catMode = !!(data.meta && data.meta.mode === "category");
     host.appendChild(el('<div class="empty">'+(catMode?"No SKU for this category yet.":"No SKU for this brand yet.")+'</div>'));
@@ -1733,6 +1735,7 @@ function openZoom(trigger){
   content.innerHTML = "";
   content.appendChild(panel);
   panel.classList.add("zoomed");
+  if (CURRENT && panel.querySelector("#topSkuPanel")) renderTopSku(CURRENT);
 
   overlay.hidden = false;
   overlay.setAttribute("aria-hidden", "false");
@@ -1770,6 +1773,7 @@ function closeZoom(immediate){
     }
     if (ph && ph.parentNode) ph.parentNode.removeChild(ph);
     if (panel) panel.classList.remove("zoomed");
+    if (CURRENT && panel && panel.querySelector("#topSkuPanel")) renderTopSku(CURRENT);
     if (overlay){ overlay.hidden = true; overlay.setAttribute("aria-hidden", "true"); }
     document.body.classList.remove("zoom-lock");
     if (panel){
@@ -2534,7 +2538,7 @@ function parseWorkbook(wb){
     var m = skuMap[g] || {};
     brandTopSku[g] = Object.keys(m).map(function(k){ return m[k]; })
       .sort(function(a,b){ return b.value - a.value; })
-      .slice(0,5);
+      .slice(0,10);
   });
 
   var allPerFl = {};
@@ -2557,7 +2561,7 @@ function parseWorkbook(wb){
   daily.forEach(function(d){ storeQty += d.qty; });
   var allTopSku = Object.keys(skuAll).map(function(k){ return skuAll[k]; })
     .sort(function(a,b){ return b.value - a.value; })
-    .slice(0,5);
+    .slice(0,10);
   var allTabFls = fls.map(function(f){
     var fa = flAll[f.name] || { net:0, qty:0, daily:{} };
     var flTarget = f.target;
