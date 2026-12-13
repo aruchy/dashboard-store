@@ -1906,7 +1906,7 @@ function titleBrand(b){
   if (!s) return "Lainnya";
   return s.toLowerCase().replace(/(^|\s)([a-z])/g, function(_,sp,ch){ return sp + ch.toUpperCase(); });
 }
-var STORE_BRAND_KEYWORDS = ["HUAWEI","SAMSUNG","OPPO","VIVO","XIAOMI","APPLE"];
+var STORE_BRAND_KEYWORDS = ["HUAWEI","OPPO","VIVO"]; /* monobrand: HELLO(Apple), SEP/SES(Samsung), Huawei, Oppo, Vivo */
 function storeBrandKeyword(name){
   var s = String(name==null?"":name).toUpperCase();
   if (!s) return "";
